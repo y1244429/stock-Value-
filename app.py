@@ -16,6 +16,14 @@ from models import (
     TENSORFLOW_AVAILABLE
 )
 
+# 导入股票分析器
+try:
+    from stock_analyzer import analyzer
+    STOCK_ANALYZER_AVAILABLE = True
+except ImportError:
+    STOCK_ANALYZER_AVAILABLE = False
+    print("警告: stock_analyzer 不可用，股票分析功能将被禁用")
+
 app = Flask(__name__)
 
 # 全局变量存储数据和模型
@@ -206,10 +214,42 @@ def refresh_data():
         return jsonify({'status': 'error', 'message': str(e)})
 
 
+# ==================== 股票分析API ====================
+
+@app.route('/stock')
+def stock_page():
+    """股票分析页面"""
+    return render_template('stock_analysis.html')
+
+
+@app.route('/api/stock/analyze', methods=['POST'])
+def analyze_stock():
+    """股票分析API"""
+    if not STOCK_ANALYZER_AVAILABLE:
+        return jsonify({'error': '股票分析功能不可用'})
+
+    try:
+        data = request.get_json()
+        stock_code = data.get('stock_code', '')
+
+        if not stock_code:
+            return jsonify({'error': '请提供股票代码'})
+
+        # 调用股票分析器
+        result = analyzer.get_comprehensive_analysis(stock_code)
+
+        if 'error' in result:
+            return jsonify(result)
+
+        return jsonify(result)
+    except Exception as e:
+        return jsonify({'error': f'分析失败: {str(e)}'})
+
+
 if __name__ == '__main__':
     # 初始化模型
     initialize_models()
-    
+
     # 启动Flask应用
     print("\n启动Web服务器...")
     print("请访问: http://127.0.0.1:5000")
