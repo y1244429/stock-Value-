@@ -1,0 +1,446 @@
+2026-03-19 11:24:38,061 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:24:38,062 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:24:38,072 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:24:38,656 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:24:38,673 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:25:02,394 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:02] "GET / HTTP/1.1" 200 -
+2026-03-19 11:25:02,430 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:02] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:25:02,592 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:02] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-03-19 11:25:05,830 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:05] "GET / HTTP/1.1" 200 -
+2026-03-19 11:25:06,442 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:06] "GET / HTTP/1.1" 200 -
+2026-03-19 11:25:06,484 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:06] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:25:20,852 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:20] "GET / HTTP/1.1" 200 -
+2026-03-19 11:25:30,500 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:25:30] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:26:23,222 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:26:23] "GET / HTTP/1.1" 200 -
+2026-03-19 11:27:32,840 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:27:32,840 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:27:32,853 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:27:33,463 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:27:33,475 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:27:44,823 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:27:44] "GET / HTTP/1.1" 200 -
+2026-03-19 11:28:38,621 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:28:38] "GET / HTTP/1.1" 200 -
+2026-03-19 11:28:52,548 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:28:52] "GET / HTTP/1.1" 200 -
+2026-03-19 11:29:06,982 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:29:06] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:31:53,623 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:31:53,623 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:31:53,630 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:31:54,201 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:31:54,225 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:32:02,431 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:32:02] "GET / HTTP/1.1" 200 -
+2026-03-19 11:32:15,170 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:32:15] "GET / HTTP/1.1" 200 -
+2026-03-19 11:32:25,726 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:32:25] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:32:46,558 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:32:46] "GET / HTTP/1.1" 200 -
+2026-03-19 11:32:51,424 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:32:51] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:33:30,919 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:33:30] "GET / HTTP/1.1" 200 -
+2026-03-19 11:36:59,873 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:36:59,873 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:36:59,881 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:37:00,444 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:37:00,459 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:37:24,205 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:37:24] "GET / HTTP/1.1" 200 -
+2026-03-19 11:37:39,805 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:37:39] "GET / HTTP/1.1" 200 -
+2026-03-19 11:42:10,882 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:42:10] "GET / HTTP/1.1" 200 -
+2026-03-19 11:42:34,482 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:42:34] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:43:03,624 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:43:03] "GET / HTTP/1.1" 200 -
+2026-03-19 11:43:15,357 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:43:15] "GET / HTTP/1.1" 200 -
+2026-03-19 11:43:20,516 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:43:20] "GET / HTTP/1.1" 200 -
+2026-03-19 11:43:48,908 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:43:48,908 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:43:48,915 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:43:49,461 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:43:49,475 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:43:57,433 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:43:57] "GET / HTTP/1.1" 200 -
+2026-03-19 11:44:14,036 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:44:14] "GET / HTTP/1.1" 200 -
+2026-03-19 11:44:58,002 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:44:58] "GET / HTTP/1.1" 200 -
+2026-03-19 11:44:58,023 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:44:58] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:46:18,852 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:46:18] "GET / HTTP/1.1" 200 -
+2026-03-19 11:49:14,386 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:49:14] "GET / HTTP/1.1" 200 -
+2026-03-19 11:49:43,843 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:49:43] "GET / HTTP/1.1" 200 -
+2026-03-19 11:51:08,672 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:51:08] "GET / HTTP/1.1" 200 -
+2026-03-19 11:51:49,371 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:51:49] "GET / HTTP/1.1" 200 -
+2026-03-19 11:52:27,920 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:52:27] "GET / HTTP/1.1" 200 -
+2026-03-19 11:52:56,790 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:52:56,790 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:52:56,797 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:52:57,337 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:52:57,350 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:53:02,686 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:53:02] "GET / HTTP/1.1" 200 -
+2026-03-19 11:53:22,088 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:53:22] "GET / HTTP/1.1" 200 -
+2026-03-19 11:54:26,438 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:54:26,438 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:54:26,448 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:54:27,068 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:54:27,086 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:54:36,237 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:54:36] "GET / HTTP/1.1" 200 -
+2026-03-19 11:55:23,574 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:55:23] "GET / HTTP/1.1" 200 -
+2026-03-19 11:55:24,701 - __main__ - INFO - 初始化股票分析器...
+2026-03-19 11:55:24,702 - __main__ - INFO - 开始分析股票: 002594
+2026-03-19 11:55:24,702 - __main__ - ERROR - 股票分析失败: 'StockAnalyzer' object has no attribute 'analyze_stock'
+Traceback (most recent call last):
+  File "/Users/ydy/CodeBuddy/20260310193311/stock_app/app.py", line 69, in analyze_stock
+    result = analyzer.analyze_stock(stock_code)
+             ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StockAnalyzer' object has no attribute 'analyze_stock'
+2026-03-19 11:55:24,705 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:55:24] "POST /api/stock/analyze HTTP/1.1" 200 -
+2026-03-19 11:56:33,936 - werkzeug - INFO -  * Detected change in '/Users/ydy/CodeBuddy/20260310193311/stock_app/stock_analyzer.py', reloading
+2026-03-19 11:56:35,007 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:56:35,993 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:56:36,009 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:56:47,233 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 11:56:47,233 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 11:56:47,239 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 11:56:47,788 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 11:56:47,809 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 11:56:53,318 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:56:53] "GET / HTTP/1.1" 200 -
+2026-03-19 11:56:56,128 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:56:56] "GET / HTTP/1.1" 200 -
+2026-03-19 11:57:15,416 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:57:15] "GET / HTTP/1.1" 200 -
+2026-03-19 11:57:16,924 - __main__ - INFO - 初始化股票分析器...
+2026-03-19 11:57:16,925 - __main__ - INFO - 开始分析股票: 002594
+2026-03-19 11:57:16,925 - stock_analyzer - INFO - 开始分析股票: 002594
+2026-03-19 11:57:17,084 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: 价格为0，尝试其他方法
+2026-03-19 11:57:17,174 - stock_analyzer - WARNING - AKShare方法2也失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,174 - stock_analyzer - ERROR - 获取 002594 基本信息失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,174 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:17,406 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: 价格为0，尝试其他方法
+2026-03-19 11:57:17,494 - stock_analyzer - WARNING - AKShare方法2也失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,494 - stock_analyzer - ERROR - 获取 002594 基本信息失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,494 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:17,591 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:57:17,690 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: 价格为0，尝试其他方法
+2026-03-19 11:57:17,767 - stock_analyzer - WARNING - AKShare方法2也失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,768 - stock_analyzer - ERROR - 获取 002594 基本信息失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,768 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:17,887 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: 价格为0，尝试其他方法
+2026-03-19 11:57:17,963 - stock_analyzer - WARNING - AKShare方法2也失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,963 - stock_analyzer - ERROR - 获取 002594 基本信息失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:17,963 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:18,097 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:18,173 - stock_analyzer - WARNING - AKShare方法2也失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:18,173 - stock_analyzer - ERROR - 获取 002594 基本信息失败: 400, message:
+  Can not decode content-encoding: br
+2026-03-19 11:57:18,173 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:18,271 - stock_analyzer - ERROR - 生成投资逻辑失败: 'str' object has no attribute 'get'
+2026-03-19 11:57:18,367 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:18,539 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:18,539 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:18,539 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:18,729 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:18,908 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:18,908 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:18,908 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:19,022 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:19,194 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:19,194 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:19,194 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:19,308 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:19,482 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:19,482 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:19,482 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:19,689 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:19,874 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:19,875 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:19,875 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:20,071 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:20,251 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:20,251 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:20,251 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:20,252 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:57:20,252 - stock_analyzer - INFO - 股票 002594 分析完成
+2026-03-19 11:57:20,252 - __main__ - INFO - 股票分析完成: 002594
+2026-03-19 11:57:20,253 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:57:20] "POST /api/stock/analyze HTTP/1.1" 200 -
+2026-03-19 11:57:39,390 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:57:39] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 11:57:48,073 - __main__ - INFO - 开始分析股票: 002594
+2026-03-19 11:57:48,073 - stock_analyzer - INFO - 开始分析股票: 002594
+2026-03-19 11:57:48,307 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:48,899 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:48,900 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:48,900 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:49,202 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:49,802 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:49,802 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:49,802 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:49,904 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:57:50,099 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:50,690 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:50,690 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:50,690 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:50,907 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:51,516 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:51,517 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:51,517 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:51,726 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:52,335 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:52,335 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:52,335 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:52,432 - stock_analyzer - ERROR - 生成投资逻辑失败: 'str' object has no attribute 'get'
+2026-03-19 11:57:52,632 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:53,238 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:53,238 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:53,238 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:53,528 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:54,142 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:54,142 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:54,142 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:54,365 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:54,955 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:54,955 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:54,955 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:55,170 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:55,793 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:55,793 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:55,793 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:56,075 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:56,668 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:56,668 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:56,668 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:56,952 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:57:57,567 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:57:57,567 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:57:57,567 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:57:57,568 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:57:57,568 - stock_analyzer - INFO - 股票 002594 分析完成
+2026-03-19 11:57:57,568 - __main__ - INFO - 股票分析完成: 002594
+2026-03-19 11:57:57,570 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:57:57] "POST /api/stock/analyze HTTP/1.1" 200 -
+2026-03-19 11:58:49,881 - __main__ - INFO - 开始分析股票: 002594
+2026-03-19 11:58:49,881 - stock_analyzer - INFO - 开始分析股票: 002594
+2026-03-19 11:58:50,081 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:50,679 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:50,679 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:50,679 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:50,973 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:51,573 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:51,573 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:51,573 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:51,709 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:58:51,890 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:52,492 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:52,493 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:52,493 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:52,697 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:53,291 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:53,291 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:53,291 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:53,502 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:54,108 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:54,109 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:54,109 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:54,198 - stock_analyzer - ERROR - 生成投资逻辑失败: 'str' object has no attribute 'get'
+2026-03-19 11:58:54,395 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:54,990 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:54,990 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:54,990 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:55,269 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:55,874 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:55,875 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:55,875 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:56,092 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:56,689 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:56,690 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:56,690 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:56,893 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:57,482 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:57,482 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:57,482 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:57,766 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:58,368 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:58,368 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:58,368 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:58,655 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:58:59,242 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:58:59,242 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:58:59,242 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:58:59,243 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:58:59,243 - stock_analyzer - INFO - 股票 002594 分析完成
+2026-03-19 11:58:59,243 - __main__ - INFO - 股票分析完成: 002594
+2026-03-19 11:58:59,243 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:58:59] "POST /api/stock/analyze HTTP/1.1" 200 -
+2026-03-19 11:59:07,735 - __main__ - INFO - 开始分析股票: 002594
+2026-03-19 11:59:07,736 - stock_analyzer - INFO - 开始分析股票: 002594
+2026-03-19 11:59:07,914 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:08,528 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:08,529 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:08,529 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:08,814 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:09,430 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:09,430 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:09,430 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:09,513 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:59:09,707 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:10,299 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:10,299 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:10,299 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:10,509 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:11,129 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:11,129 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:11,130 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:11,355 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:11,959 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:11,959 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:11,959 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:12,043 - stock_analyzer - ERROR - 生成投资逻辑失败: 'str' object has no attribute 'get'
+2026-03-19 11:59:12,233 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:12,850 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:12,851 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:12,851 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:13,140 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:13,747 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:13,747 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:13,747 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:13,946 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:14,558 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:14,558 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:14,558 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:14,778 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:15,390 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:15,390 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:15,390 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:15,658 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:16,258 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:16,258 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:16,258 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:16,526 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 11:59:17,127 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 11:59:17,127 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 11:59:17,127 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 11:59:17,128 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 11:59:17,128 - stock_analyzer - INFO - 股票 002594 分析完成
+2026-03-19 11:59:17,128 - __main__ - INFO - 股票分析完成: 002594
+2026-03-19 11:59:17,129 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 11:59:17] "POST /api/stock/analyze HTTP/1.1" 200 -
+2026-03-19 12:00:40,722 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:00:40] "GET / HTTP/1.1" 200 -
+2026-03-19 12:00:40,751 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:00:40] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 12:00:42,848 - __main__ - INFO - 开始分析股票: 002202
+2026-03-19 12:00:42,848 - stock_analyzer - INFO - 开始分析股票: 002202
+2026-03-19 12:00:42,999 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:43,430 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:43,430 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:43,431 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:43,636 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:44,064 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:44,065 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:44,065 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:44,140 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 12:00:44,248 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:44,691 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:44,691 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:44,691 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:44,820 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:45,277 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:45,278 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:45,278 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:45,410 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:45,840 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:45,840 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:45,840 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:45,969 - stock_analyzer - ERROR - 生成投资逻辑失败: 'str' object has no attribute 'get'
+2026-03-19 12:00:46,080 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:46,526 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:46,526 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:46,526 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:46,743 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:47,178 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:47,179 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:47,179 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:47,318 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:47,757 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:47,757 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:47,757 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:47,894 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:48,343 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:48,343 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:48,343 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:48,553 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:48,996 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:48,997 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:48,997 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:49,197 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:00:49,636 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:00:49,636 - stock_analyzer - ERROR - 获取 002202 基本信息失败: Server disconnected
+2026-03-19 12:00:49,636 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:00:49,637 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 12:00:49,637 - stock_analyzer - INFO - 股票 002202 分析完成
+2026-03-19 12:00:49,637 - __main__ - INFO - 股票分析完成: 002202
+2026-03-19 12:00:49,638 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:00:49] "POST /api/stock/analyze HTTP/1.1" 200 -
+2026-03-19 12:01:38,435 - __main__ - INFO - 开始分析股票: 002594
+2026-03-19 12:01:38,435 - stock_analyzer - INFO - 开始分析股票: 002594
+2026-03-19 12:01:38,565 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:39,016 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:39,017 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:39,017 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:39,229 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:39,681 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:39,683 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:39,683 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:39,776 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 12:01:39,897 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:40,364 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:40,365 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:40,365 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:40,498 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:40,951 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:40,951 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:40,951 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:41,100 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:41,564 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:41,565 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:41,565 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:41,662 - stock_analyzer - ERROR - 生成投资逻辑失败: 'str' object has no attribute 'get'
+2026-03-19 12:01:41,795 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:42,238 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:42,238 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:42,238 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:42,445 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:42,905 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:42,905 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:42,905 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:43,033 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:43,491 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:43,491 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:43,491 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:43,629 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:44,089 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:44,089 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:44,090 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:44,291 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:44,752 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:44,752 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:44,752 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:44,952 - stock_analyzer - WARNING - AKShare方法1失败，尝试方法2: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-03-19 12:01:45,398 - stock_analyzer - WARNING - AKShare方法2也失败: Server disconnected
+2026-03-19 12:01:45,399 - stock_analyzer - ERROR - 获取 002594 基本信息失败: Server disconnected
+2026-03-19 12:01:45,399 - stock_analyzer - INFO - 由于网络限制，切换到模拟数据模式
+2026-03-19 12:01:45,399 - stock_analyzer - WARNING - stock_a_indicator接口不可用,使用默认值
+2026-03-19 12:01:45,399 - stock_analyzer - INFO - 股票 002594 分析完成
+2026-03-19 12:01:45,399 - __main__ - INFO - 股票分析完成: 002594
+2026-03-19 12:01:45,400 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:01:45] "POST /api/stock/analyze HTTP/1.1" 200 -
+2026-03-19 12:02:44,005 - werkzeug - INFO - [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on http://127.0.0.1:5002
+2026-03-19 12:02:44,006 - werkzeug - INFO - [33mPress CTRL+C to quit[0m
+2026-03-19 12:02:44,013 - werkzeug - INFO -  * Restarting with watchdog (fsevents)
+2026-03-19 12:02:44,583 - werkzeug - WARNING -  * Debugger is active!
+2026-03-19 12:02:44,602 - werkzeug - INFO -  * Debugger PIN: 373-289-981
+2026-03-19 12:02:49,979 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:02:49] "GET / HTTP/1.1" 200 -
+2026-03-19 12:02:52,597 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:02:52] "GET / HTTP/1.1" 200 -
+2026-03-19 12:03:07,505 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:03:07] "GET / HTTP/1.1" 200 -
+2026-03-19 12:03:18,432 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:03:18] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 12:04:56,232 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:04:56] "GET / HTTP/1.1" 200 -
+2026-03-19 12:05:57,505 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:05:57] "GET / HTTP/1.1" 200 -
+2026-03-19 12:06:13,099 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:06:13] "[33mGET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1[0m" 404 -
+2026-03-19 12:10:59,831 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:10:59] "GET / HTTP/1.1" 200 -
+2026-03-19 12:11:19,765 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:11:19] "GET / HTTP/1.1" 200 -
+2026-03-19 12:12:02,156 - werkzeug - INFO - 127.0.0.1 - - [19/Mar/2026 12:12:02] "GET / HTTP/1.1" 200 -

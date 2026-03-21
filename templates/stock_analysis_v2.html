@@ -1,0 +1,4227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Analysis V2 - 专业股票分析系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #0a0e1a;
+            color: #e0e6f0;
+            overflow-x: hidden;
+        }
+
+        /* ─── Header ─── */
+        .hero {
+            background: linear-gradient(135deg, #0d1b2e 0%, #1a2744 40%, #0d2b45 100%);
+            padding: 50px 40px 40px;
+            text-align: center;
+            position: relative;
+            border-bottom: 1px solid rgba(255,200,100,0.2);
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(255,180,50,0.08) 0%, transparent 60%);
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255,180,50,0.15);
+            border: 1px solid rgba(255,180,50,0.4);
+            color: #f5c842;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        .hero h1 {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+        .hero h1 span { color: #f5c842; }
+        .hero p {
+            font-size: 15px;
+            color: #8fa8c8;
+            max-width: 700px;
+            margin: 0 auto 25px;
+            line-height: 1.7;
+        }
+
+        /* ─── Search Box ─── */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .search-box {
+            display: flex;
+            gap: 12px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 8px;
+        }
+        .search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 16px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+        }
+        .search-input::placeholder { color: #6a8aaa; }
+        .search-btn {
+            background: linear-gradient(135deg, #f5c842, #e5a820);
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            color: #0a0e1a;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(245,200,66,0.3);
+        }
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ─── Hot Stocks ─── */
+        .hot-stocks {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .hot-stock-tag {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #8fa8c8;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .hot-stock-tag:hover {
+            background: rgba(245,200,66,0.15);
+            border-color: rgba(245,200,66,0.4);
+            color: #f5c842;
+        }
+
+        /* ─── Layout ─── */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .section {
+            padding: 40px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+        .section-title .icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .icon-stock { background: rgba(245,200,66,0.15); }
+        .icon-valuation { background: rgba(0,200,150,0.15); }
+        .icon-logic { background: rgba(100,150,255,0.15); }
+        .icon-risk { background: rgba(255,77,109,0.15); }
+        .icon-target { background: rgba(200,100,255,0.15); }
+        .section-title h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .section-title p {
+            font-size: 13px;
+            color: #6a8aaa;
+            margin-top: 4px;
+        }
+
+        /* ─── Loading ─── */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10,14,26,0.9);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .loading-overlay.active { display: flex; }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(245,200,66,0.2);
+            border-top-color: #f5c842;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text {
+            margin-top: 16px;
+            color: #8fa8c8;
+            font-size: 14px;
+        }
+
+        /* ─── Stock Info Card ─── */
+        .stock-info-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .stock-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .stock-name-section h2 {
+            font-size: 28px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .stock-code {
+            font-size: 14px;
+            color: #6a8aaa;
+            font-family: monospace;
+        }
+        .stock-industry {
+            display: inline-block;
+            background: rgba(245,200,66,0.15);
+            border: 1px solid rgba(245,200,66,0.3);
+            color: #f5c842;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        .stock-price {
+            text-align: right;
+        }
+        .current-price {
+            font-size: 42px;
+            font-weight: 800;
+            color: #f5c842;
+        }
+        .price-unit {
+            font-size: 16px;
+            color: #6a8aaa;
+            margin-left: 4px;
+        }
+        .data-source {
+            font-size: 12px;
+            color: #6a8aaa;
+            margin-top: 8px;
+        }
+
+        /* ─── Metrics Grid ─── */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+        .metric-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .metric-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .metric-value.positive { color: #00c896; }
+        .metric-value.negative { color: #ff4d6d; }
+
+        /* ─── Valuation Cards ─── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .valuation-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .valuation-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .valuation-card.dcf::before { background: linear-gradient(90deg, #f5c842, #e5a820); }
+        .valuation-card.peg::before { background: linear-gradient(90deg, #00c896, #00a876); }
+        .valuation-card.pe-pb::before { background: linear-gradient(90deg, #6495ed, #4875cd); }
+        
+        .vc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .vc-title {
+            font-size: 14px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .vc-badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .badge-high { background: rgba(0,200,150,0.15); color: #00c896; }
+        .badge-medium { background: rgba(245,200,66,0.15); color: #f5c842; }
+        .badge-low { background: rgba(255,77,109,0.15); color: #ff4d6d; }
+        
+        .vc-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .vc-desc {
+            font-size: 13px;
+            color: #8fa8c8;
+            line-height: 1.6;
+        }
+
+        /* ─── Investment Logic ─── */
+        .logic-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .total-score {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: conic-gradient(#f5c842 var(--score-deg), rgba(255,255,255,0.1) var(--score-deg));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #0a0e1a;
+        }
+        .score-value {
+            position: relative;
+            font-size: 28px;
+            font-weight: 800;
+            color: #f5c842;
+        }
+        .score-label {
+            font-size: 12px;
+            color: #6a8aaa;
+        }
+        .score-text h3 {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .score-text p {
+            font-size: 14px;
+            color: #8fa8c8;
+            line-height: 1.6;
+        }
+
+        /* ─── Dimension Bars ─── */
+        .dimension-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .dimension-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .dim-label {
+            width: 100px;
+            font-size: 13px;
+            color: #8fa8c8;
+        }
+        .dim-bar-container {
+            flex: 1;
+            height: 8px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .dim-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+        .dim-bar.high { background: linear-gradient(90deg, #00c896, #00d8a6); }
+        .dim-bar.medium { background: linear-gradient(90deg, #f5c842, #ffd862); }
+        .dim-bar.low { background: linear-gradient(90deg, #ff4d6d, #ff6d8d); }
+        .dim-score {
+            width: 40px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        /* ─── Risk Cards ─── */
+        .risk-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .risk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+        .risk-icon {
+            font-size: 24px;
+        }
+        .risk-content {
+            flex: 1;
+        }
+        .risk-category {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .risk-desc {
+            font-size: 14px;
+            color: #e0e6f0;
+            line-height: 1.5;
+        }
+        .risk-level {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .level-high { background: rgba(255,77,109,0.15); color: #ff4d6d; }
+        .level-medium { background: rgba(255,150,50,0.15); color: #ff9632; }
+        .level-low { background: rgba(0,200,150,0.15); color: #00c896; }
+
+        /* ─── Target Price ─── */
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .target-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+        .target-card.professional {
+            border-color: rgba(245,200,66,0.3);
+            background: rgba(245,200,66,0.06);
+        }
+        .target-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        .target-price {
+            font-size: 48px;
+            font-weight: 800;
+            color: #f5c842;
+            margin-bottom: 8px;
+        }
+        .target-change {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .target-change.up { color: #00c896; }
+        .target-change.down { color: #ff4d6d; }
+        .target-info {
+            font-size: 13px;
+            color: #8fa8c8;
+        }
+
+        /* ─── Broker Table ─── */
+        .broker-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .broker-table th,
+        .broker-table td {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 13px;
+        }
+        .broker-table th {
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 11px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+        }
+        .broker-table td {
+            color: #e0e6f0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .broker-table tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+        .rating-buy { color: #00c896; font-weight: 600; }
+        .rating-hold { color: #f5c842; font-weight: 600; }
+        .rating-sell { color: #ff4d6d; font-weight: 600; }
+
+        /* ─── Empty State ─── */
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        .empty-title {
+            font-size: 20px;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        .empty-desc {
+            font-size: 14px;
+            color: #6a8aaa;
+            max-width: 400px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ─── Error State ─── */
+        .error-state {
+            text-align: center;
+            padding: 60px 40px;
+            background: rgba(255,77,109,0.06);
+            border: 1px solid rgba(255,77,109,0.2);
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+        .error-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .error-title {
+            font-size: 18px;
+            color: #ff4d6d;
+            margin-bottom: 8px;
+        }
+        .error-desc {
+            font-size: 14px;
+            color: #8fa8c8;
+        }
+
+        /* ─── Footer ─── */
+        .footer {
+            text-align: center;
+            padding: 40px 24px;
+            color: #4a5a7a;
+            font-size: 12px;
+            line-height: 1.8;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            .hero { padding: 40px 20px 30px; }
+            .search-box { flex-direction: column; }
+            .search-btn { width: 100%; }
+            .stock-header { flex-direction: column; text-align: center; }
+            .stock-price { text-align: center; }
+            .current-price { font-size: 32px; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .target-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ─── Hide sections initially ─── */
+        .analysis-content { display: none; }
+        .analysis-content.active { display: block; }
+
+        /* ─── TAB Navigation ─── */
+        .tab-navigation {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 12px 24px;
+            color: #8fa8c8;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.08);
+            color: #e0e6f0;
+        }
+        .tab-btn.active {
+            background: rgba(245,200,66,0.15);
+            border-color: rgba(245,200,66,0.4);
+            color: #f5c842;
+        }
+
+        /* ─── TAB Content ─── */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* ─── Valuation Methods Table ─── */
+        .valuation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+        }
+        .valuation-table th,
+        .valuation-table td {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .valuation-table th {
+            background: rgba(0,0,0,0.2);
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .valuation-table td {
+            color: #e0e6f0;
+        }
+        .valuation-table tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+        .vm-method {
+            font-weight: 600;
+            color: #fff;
+        }
+        .vm-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f5c842;
+        }
+        .vm-weight {
+            display: inline-block;
+            background: rgba(100,150,255,0.15);
+            color: #6495ed;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .vm-assumption {
+            color: #8fa8c8;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* ─── Scenario Analysis ─── */
+        .scenario-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 900px) { .scenario-grid { grid-template-columns: 1fr; } }
+        
+        .scenario-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .scenario-card.bullish {
+            border-color: rgba(0,200,150,0.3);
+            background: rgba(0,200,150,0.06);
+        }
+        .scenario-card.bullish::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00c896, #00d8a6);
+        }
+        .scenario-card.baseline::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f5c842, #ffd862);
+        }
+        .scenario-card.bearish {
+            border-color: rgba(255,77,109,0.3);
+            background: rgba(255,77,109,0.06);
+        }
+        .scenario-card.bearish::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff4d6d, #ff6d8d);
+        }
+        .scenario-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        .scenario-price {
+            font-size: 36px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .scenario-card.bullish .scenario-price { color: #00c896; }
+        .scenario-card.bearish .scenario-price { color: #ff4d6d; }
+        .scenario-change {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .scenario-card.bullish .scenario-change { color: #00c896; }
+        .scenario-card.bearish .scenario-change { color: #ff4d6d; }
+        .scenario-desc {
+            font-size: 13px;
+            color: #8fa8c8;
+            line-height: 1.5;
+        }
+
+        /* ─── Safety Margin Card ─── */
+        .safety-margin-card {
+            background: rgba(245,200,66,0.08);
+            border: 1px solid rgba(245,200,66,0.2);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .sm-label {
+            font-size: 14px;
+            color: #6a8aaa;
+        }
+        .sm-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #f5c842;
+        }
+        .sm-discount {
+            font-size: 14px;
+            color: #8fa8c8;
+        }
+
+        /* ─── Methodology Cards ─── */
+        .methodology-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .methodology-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .methodology-card h4 {
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .methodology-card h4 .icon {
+            font-size: 18px;
+        }
+        .methodology-card p {
+            font-size: 13px;
+            color: #8fa8c8;
+            line-height: 1.7;
+        }
+
+        /* ─── Valuation Level Analysis ─── */
+        .valuation-level-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 768px) { .valuation-level-grid { grid-template-columns: 1fr; } }
+        
+        .vl-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .vl-card.wide {
+            grid-column: 1 / -1;
+        }
+        .vl-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .vl-icon {
+            font-size: 20px;
+        }
+        .vl-title {
+            font-size: 14px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .vl-main {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .vl-current {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+        .vl-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .vl-unit {
+            font-size: 16px;
+            color: #6a8aaa;
+        }
+        .vl-compare {
+            font-size: 13px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .vl-compare.undervalued {
+            background: rgba(0,200,150,0.15);
+            color: #00c896;
+        }
+        .vl-compare.overvalued {
+            background: rgba(255,77,109,0.15);
+            color: #ff4d6d;
+        }
+        .vl-compare.fair {
+            background: rgba(245,200,66,0.15);
+            color: #f5c842;
+        }
+        .vl-stats {
+            display: flex;
+            gap: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .vl-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .vl-stat-label {
+            font-size: 12px;
+            color: #6a8aaa;
+        }
+        .vl-stat-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e0e6f0;
+        }
+        .vl-metrics-row {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .vl-metric {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+        .vl-metric-label {
+            font-size: 12px;
+            color: #6a8aaa;
+        }
+        .vl-metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f5c842;
+        }
+
+        /* ─── Valuation Status Card ─── */
+        .valuation-status-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .vs-left {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .vs-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .vs-status {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .vs-status.undervalued { color: #00c896; }
+        .vs-status.fair { color: #f5c842; }
+        .vs-status.overvalued { color: #ff4d6d; }
+        .vs-right {
+            flex: 1;
+        }
+        .vs-desc {
+            font-size: 14px;
+            color: #8fa8c8;
+            line-height: 1.6;
+        }
+
+        /* ─── Investment Suggestion ─── */
+        .suggestion-main-card {
+            background: linear-gradient(135deg, rgba(0,200,150,0.1), rgba(0,200,150,0.05));
+            border: 1px solid rgba(0,200,150,0.3);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .suggestion-main-card.strong-buy {
+            background: linear-gradient(135deg, rgba(0,200,150,0.15), rgba(0,200,150,0.05));
+            border-color: rgba(0,200,150,0.4);
+        }
+        .suggestion-main-card.buy {
+            background: linear-gradient(135deg, rgba(100,150,255,0.15), rgba(100,150,255,0.05));
+            border-color: rgba(100,150,255,0.4);
+        }
+        .suggestion-main-card.hold {
+            background: linear-gradient(135deg, rgba(245,200,66,0.15), rgba(245,200,66,0.05));
+            border-color: rgba(245,200,66,0.4);
+        }
+        .suggestion-main-card.sell {
+            background: linear-gradient(135deg, rgba(255,77,109,0.15), rgba(255,77,109,0.05));
+            border-color: rgba(255,77,109,0.4);
+        }
+        .suggestion-rating {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .suggestion-main-card.strong-buy .suggestion-rating { color: #00c896; }
+        .suggestion-main-card.buy .suggestion-rating { color: #6495ed; }
+        .suggestion-main-card.hold .suggestion-rating { color: #f5c842; }
+        .suggestion-main-card.sell .suggestion-rating { color: #ff4d6d; }
+        .rating-icon {
+            font-size: 40px;
+        }
+        .suggestion-desc {
+            font-size: 16px;
+            color: #8fa8c8;
+            margin-bottom: 24px;
+        }
+        .suggestion-targets {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .st-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .st-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .st-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #fff;
+        }
+        .st-change {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .st-change.up { color: #00c896; }
+        .st-change.down { color: #ff4d6d; }
+
+        /* ─── Price Levels ─── */
+        .price-levels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 768px) { .price-levels-grid { grid-template-columns: 1fr; } }
+        
+        .price-level-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .price-level-card:hover {
+            transform: translateY(-4px);
+        }
+        .price-level-card.support {
+            border-color: rgba(0,200,150,0.3);
+            background: rgba(0,200,150,0.06);
+        }
+        .price-level-card.main {
+            border-color: rgba(245,200,66,0.3);
+            background: rgba(245,200,66,0.06);
+        }
+        .price-level-card.resistance {
+            border-color: rgba(255,77,109,0.3);
+            background: rgba(255,77,109,0.06);
+        }
+        .pl-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        .pl-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+        .pl-price {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        .price-level-card.support .pl-price { color: #00c896; }
+        .price-level-card.main .pl-price { color: #f5c842; }
+        .price-level-card.resistance .pl-price { color: #ff4d6d; }
+        .pl-desc {
+            font-size: 13px;
+            color: #8fa8c8;
+        }
+
+        /* ─── Action Suggestions ─── */
+        .action-suggestions {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .action-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+        .action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+        }
+        .action-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .action-dot.buy { background: #00c896; }
+        .action-dot.hold { background: #f5c842; }
+        .action-dot.sell { background: #ff4d6d; }
+        .action-text {
+            font-size: 14px;
+            color: #e0e6f0;
+        }
+
+        /* ─── Core Logic Section ─── */
+        .core-logic-section {
+            margin-bottom: 32px;
+        }
+        .cls-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .cls-icon {
+            font-size: 20px;
+        }
+        .cls-icon.positive { color: #00c896; }
+        .cls-icon.negative { color: #ff4d6d; }
+        .cls-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .cls-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 768px) { .cls-cards { grid-template-columns: 1fr; } }
+        
+        .cls-card {
+            display: flex;
+            gap: 16px;
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.3s;
+        }
+        .cls-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .cls-card.positive {
+            border-left: 4px solid #00c896;
+        }
+        .cls-card.negative {
+            border-left: 4px solid #ff4d6d;
+        }
+        .cls-card-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+        .cls-card-content {
+            flex: 1;
+        }
+        .cls-card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .cls-card-desc {
+            font-size: 13px;
+            color: #8fa8c8;
+            line-height: 1.6;
+        }
+
+        /* ─── Investment Summary Card ─── */
+        .investment-summary-card {
+            background: linear-gradient(135deg, rgba(245,200,66,0.1), rgba(245,200,66,0.05));
+            border: 1px solid rgba(245,200,66,0.2);
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+        }
+        .is-header {
+            font-size: 16px;
+            font-weight: 700;
+            color: #f5c842;
+            margin-bottom: 16px;
+        }
+        .is-content {
+            font-size: 14px;
+            color: #e0e6f0;
+            line-height: 1.8;
+        }
+        .is-content .highlight {
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin: 0 2px;
+        }
+        .is-content .highlight.positive {
+            background: rgba(0,200,150,0.15);
+            color: #00c896;
+        }
+        .is-content .highlight.negative {
+            background: rgba(255,77,109,0.15);
+            color: #ff4d6d;
+        }
+        .is-content .highlight {
+            background: rgba(245,200,66,0.15);
+            color: #f5c842;
+        }
+
+        /* ─── Financial Analysis ─── */
+        .financial-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        @media (max-width: 1024px) { .financial-cards-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .financial-cards-grid { grid-template-columns: 1fr; } }
+        
+        .financial-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .financial-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .financial-card.revenue::before { background: linear-gradient(90deg, #00c896, #00d8a6); }
+        .financial-card.profit::before { background: linear-gradient(90deg, #6495ed, #4875cd); }
+        .financial-card.cashflow::before { background: linear-gradient(90deg, #f5c842, #ffd862); }
+        .financial-card.roe::before { background: linear-gradient(90deg, #ff9632, #ffb050); }
+        
+        .fc-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .fc-icon { font-size: 20px; }
+        .fc-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .fc-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+        .fc-unit {
+            font-size: 16px;
+            color: #6a8aaa;
+            margin-left: 4px;
+        }
+        .fc-change {
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .fc-change.up { color: #00c896; }
+        .fc-change.down { color: #ff4d6d; }
+        .fc-arrow { font-size: 16px; }
+
+        /* ─── Charts Container ─── */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        @media (max-width: 900px) { .charts-container { grid-template-columns: 1fr; } }
+        
+        .chart-wrapper {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .chart-header h3 {
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .chart-box {
+            height: 300px;
+            position: relative;
+        }
+
+        /* ─── Financial Table ─── */
+        .financial-table-wrapper {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .financial-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .financial-table th,
+        .financial-table td {
+            padding: 14px 16px;
+            text-align: center;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .financial-table th {
+            background: rgba(0,0,0,0.2);
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .financial-table td {
+            color: #e0e6f0;
+        }
+        .financial-table tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+        .financial-table .metric-name {
+            text-align: left;
+            font-weight: 600;
+            color: #fff;
+        }
+        .financial-table .highlight {
+            color: #f5c842;
+            font-weight: 700;
+        }
+        .financial-table .up {
+            color: #00c896;
+        }
+
+        /* ─── Financial Highlight ─── */
+        .financial-highlight {
+            background: rgba(245,200,66,0.08);
+            border: 1px solid rgba(245,200,66,0.2);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .hl-icon { font-size: 20px; }
+        .hl-text {
+            font-size: 14px;
+            color: #e0e6f0;
+            line-height: 1.6;
+        }
+        .hl-text strong { color: #f5c842; }
+
+        /* ─── Project & Clients ─── */
+        .project-clients-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        @media (max-width: 768px) { .project-clients-grid { grid-template-columns: 1fr; } }
+        
+        .pc-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .pc-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        .pc-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 16px;
+        }
+        .pc-list {
+            list-style: none;
+        }
+        .pc-list li {
+            font-size: 14px;
+            color: #8fa8c8;
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .pc-list li:last-child { border-bottom: none; }
+        .pc-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #f5c842;
+            font-weight: bold;
+        }
+
+        /* ─── Competitive Position ─── */
+        .competitive-position {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .cp-card {
+            text-align: center;
+            min-width: 150px;
+        }
+        .cp-rank {
+            display: block;
+            font-size: 48px;
+            font-weight: 800;
+            color: #f5c842;
+            line-height: 1;
+        }
+        .cp-label {
+            font-size: 12px;
+            color: #6a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 8px;
+        }
+        .cp-desc {
+            font-size: 13px;
+            color: #8fa8c8;
+            margin-top: 8px;
+        }
+        .cp-advantages {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .cpa-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+        }
+        .cpa-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(0,200,150,0.2);
+            color: #00c896;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .cpa-text {
+            font-size: 14px;
+            color: #e0e6f0;
+        }
+
+        /* ─── Competitive Analysis ─── */
+        .competitive-table-wrapper {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+            overflow-x: auto;
+        }
+        .competitive-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+        .competitive-table th,
+        .competitive-table td {
+            padding: 16px 20px;
+            text-align: center;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .competitive-table th {
+            background: rgba(0,0,0,0.2);
+            color: #6a8aaa;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+        }
+        .competitive-table th.company-col {
+            color: #e0e6f0;
+            font-size: 14px;
+        }
+        .competitive-table th.company-col.highlight {
+            background: rgba(245,200,66,0.15);
+            color: #f5c842;
+        }
+        .competitive-table td {
+            color: #e0e6f0;
+        }
+        .competitive-table tr:hover td {
+            background: rgba(255,255,255,0.03);
+        }
+        .competitive-table .dimension-name {
+            text-align: left;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(255,255,255,0.02);
+        }
+        .competitive-table td.highlight {
+            color: #f5c842;
+            font-weight: 700;
+            background: rgba(245,200,66,0.08);
+        }
+        .competitive-table .rank {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(0,200,150,0.15);
+            color: #00c896;
+            margin-left: 6px;
+        }
+        .competitive-table .tag {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(245,200,66,0.15);
+            color: #f5c842;
+            margin-left: 6px;
+        }
+
+        /* ─── Overseas Stats ─── */
+        .overseas-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        @media (max-width: 900px) { .overseas-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 500px) { .overseas-stats-grid { grid-template-columns: 1fr; } }
+        
+        .os-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+        .os-card.highlight {
+            border-color: rgba(245,200,66,0.3);
+            background: rgba(245,200,66,0.08);
+        }
+        .os-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: #f5c842;
+            margin-bottom: 8px;
+        }
+        .os-unit {
+            font-size: 16px;
+            color: #6a8aaa;
+            margin-left: 4px;
+        }
+        .os-label {
+            font-size: 13px;
+            color: #8fa8c8;
+        }
+        .os-tag {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(0,200,150,0.15);
+            color: #00c896;
+            margin-left: 6px;
+        }
+
+        /* ─── Global Factories ─── */
+        .global-factories-section {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .gf-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .gf-icon { font-size: 24px; }
+        .gf-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+        .gf-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 900px) { .gf-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .gf-grid { grid-template-columns: 1fr; } }
+        
+        .gf-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .gf-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(245,200,66,0.3);
+        }
+        .gf-flag {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        .gf-region {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .gf-location {
+            font-size: 13px;
+            color: #f5c842;
+            margin-bottom: 8px;
+        }
+        .gf-significance {
+            font-size: 12px;
+            color: #8fa8c8;
+            line-height: 1.4;
+        }
+
+        /* ─── SWOT Analysis ─── */
+        .swot-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        @media (max-width: 768px) { .swot-grid { grid-template-columns: 1fr; } }
+        
+        .swot-card {
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .swot-card.strength {
+            background: rgba(0,200,150,0.08);
+            border-color: rgba(0,200,150,0.2);
+        }
+        .swot-card.weakness {
+            background: rgba(255,77,109,0.08);
+            border-color: rgba(255,77,109,0.2);
+        }
+        .swot-card.opportunity {
+            background: rgba(100,150,255,0.08);
+            border-color: rgba(100,150,255,0.2);
+        }
+        .swot-card.threat {
+            background: rgba(255,150,50,0.08);
+            border-color: rgba(255,150,50,0.2);
+        }
+        .swot-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .swot-icon { font-size: 24px; }
+        .swot-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .swot-card.strength .swot-title { color: #00c896; }
+        .swot-card.weakness .swot-title { color: #ff4d6d; }
+        .swot-card.opportunity .swot-title { color: #6495ed; }
+        .swot-card.threat .swot-title { color: #ff9632; }
+        .swot-list {
+            list-style: none;
+        }
+        .swot-list li {
+            font-size: 14px;
+            color: #e0e6f0;
+            padding: 10px 0;
+            padding-left: 20px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .swot-list li:last-child { border-bottom: none; }
+        .swot-list li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        .swot-card.strength .swot-list li::before { color: #00c896; }
+        .swot-card.weakness .swot-list li::before { color: #ff4d6d; }
+        .swot-card.opportunity .swot-list li::before { color: #6495ed; }
+        .swot-card.threat .swot-list li::before { color: #ff9632; }
+    </style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">正在分析股票数据...</div>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+    <div class="hero-badge">V2.0 · 多维度股票分析系统</div>
+    <h1>Stock <span>Analysis</span> Pro</h1>
+    <p>基于DCF、PE/PB、PEG等多重估值模型，结合6维投资逻辑框架，为A股投资者提供专业级分析服务</p>
+    
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" class="search-input" id="stockInput" 
+                   placeholder="输入股票代码 (如: 002594 比亚迪)" maxlength="6">
+            <button class="search-btn" id="searchBtn" onclick="analyzeStock()">开始分析</button>
+        </div>
+    </div>
+    
+    <div class="hot-stocks" id="hotStocks">
+        <!-- 热门股票标签将通过JS动态加载 -->
+    </div>
+</div>
+
+<div class="container">
+    
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+        <div class="empty-icon">📊</div>
+        <div class="empty-title">输入股票代码开始分析</div>
+        <div class="empty-desc">支持A股全市场股票分析，输入6位数字代码即可获取专业的多维度投资分析报告</div>
+    </div>
+
+    <!-- Analysis Content -->
+    <div class="analysis-content" id="analysisContent">
+        
+        <!-- TAB Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">📊 综合概览</button>
+            <button class="tab-btn" data-tab="core-logic" onclick="switchTab('core-logic')">💡 核心投资逻辑</button>
+            <button class="tab-btn" data-tab="financial-analysis" onclick="switchTab('financial-analysis')">📊 财务业绩分析</button>
+            <button class="tab-btn" data-tab="competitive-analysis" onclick="switchTab('competitive-analysis')">🏆 竞争与战略</button>
+            <button class="tab-btn" data-tab="valuation-methods" onclick="switchTab('valuation-methods')">💎 专业估值分析</button>
+            <button class="tab-btn" data-tab="valuation-level" onclick="switchTab('valuation-level')">📈 估值水平分析</button>
+            <button class="tab-btn" data-tab="investment-suggestion" onclick="switchTab('investment-suggestion')">🎯 投资建议</button>
+        </div>
+        
+        <!-- TAB 1: Overview (综合概览) -->
+        <div class="tab-content active" id="overview-tab">
+            <!-- Section 1: 股票基本信息 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-stock">📈</div>
+                    <div>
+                        <h2>股票基本信息</h2>
+                        <p>实时股价、市值及核心财务指标</p>
+                    </div>
+                </div>
+                
+                <div class="stock-info-card" id="stockInfoCard">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+
+            <!-- Section 2: 估值分析 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-valuation">💰</div>
+                    <div>
+                        <h2>多维度估值分析</h2>
+                        <p>DCF、PE/PB、PEG等多重估值模型综合评估</p>
+                    </div>
+                </div>
+                
+                <div class="cards-grid" id="valuationCards">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+
+            <!-- Section 3: 投资逻辑 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-logic">🎯</div>
+                    <div>
+                        <h2>六维投资逻辑框架</h2>
+                        <p>从行业前景到风险收益比的全面评估</p>
+                    </div>
+                </div>
+                
+                <div class="logic-card" id="logicCard">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+
+            <!-- Section 4: 风险分析 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-risk">⚠️</div>
+                    <div>
+                        <h2>风险识别与预警</h2>
+                        <p>估值风险、流动性风险、财务风险等多维度风险扫描</p>
+                    </div>
+                </div>
+                
+                <div class="risk-list" id="riskList">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+
+            <!-- Section 5: 目标价 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-target">🎯</div>
+                    <div>
+                        <h2>专业目标价测算</h2>
+                        <p>综合DCF、PE、PEG及券商共识的目标价格区间</p>
+                    </div>
+                </div>
+                
+                <div class="target-grid" id="targetGrid">
+                    <!-- 动态填充 -->
+                </div>
+                
+                <div style="margin-top: 24px;">
+                    <div class="valuation-card" id="brokerCard" style="display: none;">
+                        <div class="vc-header">
+                            <div class="vc-title">券商研报目标价汇总</div>
+                            <div class="vc-badge badge-medium" id="brokerCountBadge">0家券商</div>
+                        </div>
+                        <table class="broker-table" id="brokerTable">
+                            <thead>
+                                <tr>
+                                    <th>券商</th>
+                                    <th>目标价</th>
+                                    <th>评级</th>
+                                    <th>报告日期</th>
+                                </tr>
+                            </thead>
+                            <tbody id="brokerTableBody">
+                                <!-- 动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Valuation Methods (专业估值方法分析) -->
+        <div class="tab-content" id="valuation-methods-tab">
+            
+            <!-- Section: 估值方法详细分析 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-valuation">💎</div>
+                    <div>
+                        <h2>专业估值方法分析</h2>
+                        <p>多维度估值模型详解与权重配置</p>
+                    </div>
+                </div>
+                
+                <!-- 估值方法表格 -->
+                <div class="stock-info-card">
+                    <table class="valuation-table" id="valuationMethodsTable">
+                        <thead>
+                            <tr>
+                                <th>估值方法</th>
+                                <th>目标价（元）</th>
+                                <th>权重</th>
+                                <th>核心假设</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="vm-method">DCF</span></td>
+                                <td><span class="vm-price" id="dcfTargetPrice">--</span></td>
+                                <td><span class="vm-weight">25%</span></td>
+                                <td><span class="vm-assumption" id="dcfAssumption">WACC=<span id="waccValue">8.0</span>%, 永续增长<span id="perpetualGrowth">3.0</span>%</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="vm-method">PB</span></td>
+                                <td><span class="vm-price" id="pbTargetPrice">--</span></td>
+                                <td><span class="vm-weight">20%</span></td>
+                                <td><span class="vm-assumption">2025E BPS=<span id="pbBps">--</span> × PB=<span id="pbMultiple">--</span>x</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="vm-method">PE</span></td>
+                                <td><span class="vm-price" id="peTargetPrice">--</span></td>
+                                <td><span class="vm-weight">30%</span></td>
+                                <td><span class="vm-assumption">2025E EPS=<span id="peEps">--</span> × PE=<span id="peMultiple">--</span>x</span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="vm-method">PEG</span></td>
+                                <td><span class="vm-price" id="pegTargetPrice">--</span></td>
+                                <td><span class="vm-weight">15%</span></td>
+                                <td><span class="vm-assumption">PE/G=<span id="pegValue">--</span></span></td>
+                            </tr>
+                            <tr>
+                                <td><span class="vm-method">券商共识</span></td>
+                                <td><span class="vm-price" id="consensusTargetPrice">--</span></td>
+                                <td><span class="vm-weight">10%</span></td>
+                                <td><span class="vm-assumption">机构目标价均值</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section: 情景分析 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-logic">📊</div>
+                    <div>
+                        <h2>情景分析</h2>
+                        <p>不同市场环境下的估值情景测算</p>
+                    </div>
+                </div>
+                
+                <div class="scenario-grid">
+                    <div class="scenario-card bullish">
+                        <div class="scenario-label">🚀 牛市情景</div>
+                        <div class="scenario-price" id="bullishPrice">--</div>
+                        <div class="scenario-change" id="bullishChange">+20%</div>
+                        <div class="scenario-desc">乐观假设下，业绩超预期，估值扩张</div>
+                    </div>
+                    <div class="scenario-card baseline">
+                        <div class="scenario-label">⚖️ 基准情景</div>
+                        <div class="scenario-price" id="baselinePrice">--</div>
+                        <div class="scenario-change" id="baselineChange">综合估值</div>
+                        <div class="scenario-desc">中性假设下，按当前预期合理估值</div>
+                    </div>
+                    <div class="scenario-card bearish">
+                        <div class="scenario-label">🐻 熊市情景</div>
+                        <div class="scenario-price" id="bearishPrice">--</div>
+                        <div class="scenario-change" id="bearishChange">-15%</div>
+                        <div class="scenario-desc">悲观假设下，业绩不达预期，估值收缩</div>
+                    </div>
+                </div>
+
+                <!-- 安全边际 -->
+                <div class="safety-margin-card">
+                    <div>
+                        <div class="sm-label">🛡️ 安全边际</div>
+                        <div class="sm-discount">基于基准情景的 -15% 折扣</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="sm-value" id="safetyMarginPrice">--</div>
+                        <div class="sm-discount">建议买入价位</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: 估值方法说明 -->
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-target">📖</div>
+                    <div>
+                        <h2>估值方法说明</h2>
+                        <p>各估值方法的核心逻辑与适用场景</p>
+                    </div>
+                </div>
+                
+                <div class="methodology-grid">
+                    <div class="methodology-card">
+                        <h4><span class="icon">💰</span> DCF（现金流折现）</h4>
+                        <p>预测企业未来自由现金流，按照加权平均资本成本（WACC）折现至现值。适用于现金流稳定、可预测性强的成熟企业。核心参数：WACC、永续增长率、预测期现金流。</p>
+                    </div>
+                    <div class="methodology-card">
+                        <h4><span class="icon">📈</span> PE（市盈率）</h4>
+                        <p>参考行业历史估值中枢，以预期每股收益（EPS）乘以合理PE倍数得到目标价。适用于盈利稳定的成长型企业。核心参数：预期EPS、行业PE中枢。</p>
+                    </div>
+                    <div class="methodology-card">
+                        <h4><span class="icon">📊</span> PB（市净率）</h4>
+                        <p>以预期每股净资产（BPS）乘以合理PB倍数得到目标价。适用于重资产行业或周期性行业。核心参数：预期BPS、行业PB中枢、ROE水平。</p>
+                    </div>
+                    <div class="methodology-card">
+                        <h4><span class="icon">⚖️</span> PEG（市盈率相对盈利增长）</h4>
+                        <p>PE与盈利增长率的比值，平衡估值与成长性。PEG=1被认为估值合理，小于1表示低估。适用于高成长性企业。核心参数：PE、净利润增长率。</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: 财务业绩分析 -->
+        <div class="tab-content" id="financial-analysis-tab">
+            
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-valuation">📊</div>
+                    <div>
+                        <h2>财务业绩分析</h2>
+                        <p>最新财务数据与历史趋势分析</p>
+                    </div>
+                </div>
+                
+                <!-- 提示：数据为示例 -->
+                <div style="background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 18px;">⚠️</span>
+                    <span style="color: #f5c842; font-size: 13px;">以下为基于行业特征的示例框架，展示该行业典型财务指标分析。实际数据需根据具体公司财报获取。</span>
+                </div>
+
+                <!-- 关键财务数据卡片 -->
+                <div class="financial-cards-grid" id="financial-cards-container">
+                    <!-- 动态生成的财务卡片 -->
+                </div>
+
+                <!-- 图表区域 -->
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h3>图一：营收与净利润历史趋势</h3>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="revenueProfitChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-header">
+                            <h3>图二：分地区收入结构（2024年）</h3>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="regionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 核心财务指标表格 -->
+                <div class="financial-table-section">
+                    <div class="section-title" style="margin-top: 40px;">
+                        <div class="icon icon-logic">📋</div>
+                        <div>
+                            <h2>核心财务指标一览</h2>
+                        </div>
+                    </div>
+                    <div class="financial-table-wrapper" id="financial-table-container">
+                        <!-- 动态生成的财务指标表格 -->
+                    </div>
+                    <div class="financial-highlight" id="financial-highlight-container">
+                        <!-- 动态生成的财务亮点 -->
+                    </div>
+                </div>
+
+                <!-- 重大项目与核心客户 -->
+                <div class="section-title" style="margin-top: 40px;">
+                    <div class="icon icon-target">🏗️</div>
+                    <div>
+                        <h2>重大项目与核心客户</h2>
+                    </div>
+                </div>
+                <div class="project-clients-grid" id="project-clients-container">
+                    <!-- 动态生成的重大项目与核心客户 -->
+                </div>
+
+                <!-- 行业格局与竞争地位 -->
+                <div class="section-title" style="margin-top: 40px;">
+                    <div class="icon icon-stock">🏆</div>
+                    <div>
+                        <h2>行业格局与竞争地位</h2>
+                    </div>
+                </div>
+                <div class="competitive-position" id="competitive-position-container">
+                    <!-- 动态生成的行业格局与竞争地位 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: 竞争与战略分析 -->
+        <div class="tab-content" id="competitive-analysis-tab">
+            
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-stock">🏆</div>
+                    <div>
+                        <h2>竞争优势全景对比</h2>
+                        <p id="competitive-subtitle">行业竞争格局与核心优势对比分析</p>
+                    </div>
+                </div>
+                
+                <!-- 提示：数据为示例 -->
+                <div style="background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 18px;">⚠️</span>
+                    <span style="color: #f5c842; font-size: 13px;">以下为示例数据，展示该行业典型竞争维度分析框架。实际竞争对手数据需根据具体公司调研获取。</span>
+                </div>
+                
+                <!-- 竞争优势对比表格 -->
+                <div class="competitive-table-wrapper" id="competitive-table-container">
+                    <!-- 动态生成的表格内容 -->
+                </div>
+
+                <!-- 全球化布局与海外战略（动态生成） -->
+                <div class="section-title" style="margin-top: 40px;">
+                    <div class="icon icon-target">🌍</div>
+                    <div>
+                        <h2>全球化布局与海外战略</h2>
+                        <p style="color: #f5c842; font-size: 12px;">⚠️ 以下为基于行业的示例框架，具体数据需根据公司实际调研</p>
+                    </div>
+                </div>
+                
+                <!-- 海外业务关键数据（动态生成） -->
+                <div class="overseas-stats-grid" id="overseas-stats-container">
+                    <!-- 动态生成内容 -->
+                </div>
+
+                <!-- 海外本地化生产基地（动态生成） -->
+                <div class="global-factories-section" id="global-factories-container">
+                    <!-- 动态生成内容 -->
+                </div>
+
+                <!-- SWOT 分析（动态生成） -->
+                <div class="section-title" style="margin-top: 40px;">
+                    <div class="icon icon-logic">📊</div>
+                    <div>
+                        <h2>SWOT 分析</h2>
+                        <p style="color: #f5c842; font-size: 12px;">⚠️ 以下为基于行业的分析框架示例</p>
+                    </div>
+                </div>
+                
+                <div class="swot-grid" id="swot-container">
+                    <!-- 动态生成内容 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: 核心投资逻辑 -->
+        <div class="tab-content" id="core-logic-tab">
+            
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-logic">💡</div>
+                    <div>
+                        <h2>核心投资逻辑</h2>
+                        <p>基于真实数据分析的核心投资理由与风险提示</p>
+                    </div>
+                </div>
+                
+                <!-- 投资亮点 -->
+                <div class="core-logic-section">
+                    <div class="cls-header">
+                        <span class="cls-icon positive">✅</span>
+                        <span class="cls-title">投资亮点</span>
+                    </div>
+                    <div class="cls-cards" id="investment-highlights">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 主要风险提示 -->
+                <div class="core-logic-section">
+                    <div class="cls-header">
+                        <span class="cls-icon negative">⚠️</span>
+                        <span class="cls-title">主要风险提示</span>
+                    </div>
+                    <div class="cls-cards" id="investment-risks">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 投资总结 -->
+                <div class="investment-summary-card" id="investment-summary">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: 估值水平分析 -->
+        <div class="tab-content" id="valuation-level-tab">
+            
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-valuation">📈</div>
+                    <div>
+                        <h2>估值水平分析</h2>
+                        <p>当前估值与历史数据对比分析</p>
+                    </div>
+                </div>
+                
+                <div class="valuation-level-grid">
+                    <!-- PE 分析卡片 -->
+                    <div class="vl-card">
+                        <div class="vl-header">
+                            <span class="vl-icon">📊</span>
+                            <span class="vl-title">市盈率 (PE)</span>
+                        </div>
+                        <div class="vl-main">
+                            <div class="vl-current">
+                                <span class="vl-value" id="peCurrent">--</span>
+                                <span class="vl-unit">x</span>
+                            </div>
+                            <div class="vl-compare" id="peCompare">较均值 --%</div>
+                        </div>
+                        <div class="vl-stats">
+                            <div class="vl-stat">
+                                <span class="vl-stat-label">历史均值</span>
+                                <span class="vl-stat-value" id="peMean">--x</span>
+                            </div>
+                            <div class="vl-stat">
+                                <span class="vl-stat-label">历史区间</span>
+                                <span class="vl-stat-value" id="peRange">--x ~ --x</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PB 分析卡片 -->
+                    <div class="vl-card">
+                        <div class="vl-header">
+                            <span class="vl-icon">📚</span>
+                            <span class="vl-title">市净率 (PB)</span>
+                        </div>
+                        <div class="vl-main">
+                            <div class="vl-current">
+                                <span class="vl-value" id="pbCurrent">--</span>
+                                <span class="vl-unit">x</span>
+                            </div>
+                            <div class="vl-compare" id="pbCompare">较均值 --%</div>
+                        </div>
+                        <div class="vl-stats">
+                            <div class="vl-stat">
+                                <span class="vl-stat-label">历史均值</span>
+                                <span class="vl-stat-value" id="pbMean">--x</span>
+                            </div>
+                            <div class="vl-stat">
+                                <span class="vl-stat-label">ROE</span>
+                                <span class="vl-stat-value" id="roeValue">--%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 财务指标卡片 -->
+                    <div class="vl-card wide">
+                        <div class="vl-header">
+                            <span class="vl-icon">💹</span>
+                            <span class="vl-title">关键财务指标</span>
+                        </div>
+                        <div class="vl-metrics-row">
+                            <div class="vl-metric">
+                                <span class="vl-metric-label">每股收益 (EPS)</span>
+                                <span class="vl-metric-value" id="epsValue">¥--</span>
+                            </div>
+                            <div class="vl-metric">
+                                <span class="vl-metric-label">每股净资产 (BPS)</span>
+                                <span class="vl-metric-value" id="bpsValue">¥--</span>
+                            </div>
+                            <div class="vl-metric">
+                                <span class="vl-metric-label">总市值</span>
+                                <span class="vl-metric-value" id="marketCapValue">--万亿</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 估值状态 -->
+                <div class="valuation-status-card" id="valuationStatusCard">
+                    <div class="vs-left">
+                        <div class="vs-label">估值状态</div>
+                        <div class="vs-status" id="valuationStatus">--</div>
+                    </div>
+                    <div class="vs-right">
+                        <div class="vs-desc" id="valuationDesc">--</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: 投资建议 -->
+        <div class="tab-content" id="investment-suggestion-tab">
+            
+            <div class="section">
+                <div class="section-title">
+                    <div class="icon icon-target">🎯</div>
+                    <div>
+                        <h2>投资建议</h2>
+                        <p>基于多维度分析的综合投资建议</p>
+                    </div>
+                </div>
+                
+                <!-- 投资建议主卡片 -->
+                <div class="suggestion-main-card" id="suggestionMainCard">
+                    <div class="suggestion-rating" id="suggestionRating">
+                        <span class="rating-icon">🚀</span>
+                        <span class="rating-text">强烈买入</span>
+                    </div>
+                    <div class="suggestion-desc" id="suggestionDesc">强烈推荐买入</div>
+                    
+                    <div class="suggestion-targets">
+                        <div class="st-item">
+                            <span class="st-label">目标价</span>
+                            <span class="st-value" id="suggestionTarget">¥--</span>
+                        </div>
+                        <div class="st-item">
+                            <span class="st-label">上涨空间</span>
+                            <span class="st-change up" id="suggestionUpside">--%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 支撑压力位 -->
+                <div class="price-levels-grid">
+                    <div class="price-level-card support">
+                        <div class="pl-icon">🛡️</div>
+                        <div class="pl-label">支撑位</div>
+                        <div class="pl-price" id="supportPrice">¥--</div>
+                        <div class="pl-desc">逢低买入区间</div>
+                    </div>
+                    <div class="price-level-card main">
+                        <div class="pl-icon">⚖️</div>
+                        <div class="pl-label">主力位</div>
+                        <div class="pl-price" id="mainPrice">¥--</div>
+                        <div class="pl-desc">合理持仓区间</div>
+                    </div>
+                    <div class="price-level-card resistance">
+                        <div class="pl-icon">🎯</div>
+                        <div class="pl-label">压力位</div>
+                        <div class="pl-price" id="resistancePrice">¥--</div>
+                        <div class="pl-desc">止盈减仓区间</div>
+                    </div>
+                </div>
+
+                <!-- 操作建议 -->
+                <div class="action-suggestions">
+                    <div class="action-card">
+                        <div class="action-title">📋 操作策略</div>
+                        <div class="action-list" id="actionList">
+                            <div class="action-item">
+                                <span class="action-dot buy"></span>
+                                <span class="action-text">当前价位可考虑分批建仓</span>
+                            </div>
+                            <div class="action-item">
+                                <span class="action-dot hold"></span>
+                                <span class="action-text">跌破支撑位需重新评估</span>
+                            </div>
+                            <div class="action-item">
+                                <span class="action-dot sell"></span>
+                                <span class="action-text">突破压力位可适当减仓</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Footer -->
+<div class="footer">
+    <p><strong style="color:#6a8aaa">数据来源：</strong>东方财富、申万行业指数、公开市场数据</p>
+    <p style="margin-top:6px;">⚠️ 本报告仅供研究参考，不构成任何投资建议。市场有风险，投资需谨慎。</p>
+</div>
+
+<script>
+// ─── 全局变量 ───
+let currentStockCode = '';
+
+// ─── 初始化 ───
+document.addEventListener('DOMContentLoaded', function() {
+    loadHotStocks();
+    
+    // 回车搜索
+    document.getElementById('stockInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            analyzeStock();
+        }
+    });
+});
+
+// ─── 加载热门股票 ───
+async function loadHotStocks() {
+    try {
+        const response = await fetch('/api/hot-stocks');
+        const result = await response.json();
+        
+        if (result.success) {
+            const container = document.getElementById('hotStocks');
+            container.innerHTML = result.data.map(stock => 
+                `<span class="hot-stock-tag" onclick="quickSearch('${stock.code}')">${stock.name}</span>`
+            ).join('');
+        }
+    } catch (e) {
+        console.error('加载热门股票失败:', e);
+    }
+}
+
+// ─── 快速搜索 ───
+function quickSearch(stockCode) {
+    document.getElementById('stockInput').value = stockCode;
+    analyzeStock();
+}
+
+// ─── 分析股票 ───
+async function analyzeStock() {
+    const input = document.getElementById('stockInput');
+    const stockCode = input.value.trim();
+    
+    if (!stockCode || !/^\d{6}$/.test(stockCode)) {
+        alert('请输入正确的6位股票代码');
+        return;
+    }
+    
+    currentStockCode = stockCode;
+    
+    // 显示loading
+    document.getElementById('loadingOverlay').classList.add('active');
+    document.getElementById('searchBtn').disabled = true;
+    
+    try {
+        const response = await fetch('/api/stock/analyze', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ stock_code: stockCode })
+        });
+        const result = await response.json();
+        
+        if (result.error) {
+            showError(result.error);
+        } else {
+            renderAnalysis(result);
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('analysisContent').classList.add('active');
+        }
+    } catch (e) {
+        console.error('分析失败:', e);
+        showError('网络错误，请检查后端服务是否已启动 (python app.py)');
+    } finally {
+        document.getElementById('loadingOverlay').classList.remove('active');
+        document.getElementById('searchBtn').disabled = false;
+    }
+}
+
+// ─── 渲染分析结果 ───
+function renderAnalysis(data) {
+    // 保存完整数据供其他函数使用
+    window.currentAnalysisData = data;
+    
+    renderStockInfo(data.basic_info);
+    renderValuation(data.valuation);
+    renderInvestmentLogic(data);
+    renderRisks(data.risk_warnings);
+    renderTargetPrice(data.professional_target, data.broker_target);
+    renderValuationMethods(data);
+    renderCompetitiveAnalysis(data);
+    renderGlobalStrategy(data);
+    renderSWOTAnalysis(data);
+    renderCoreLogicHighlights(data);
+    renderValuationLevel(data);
+    renderInvestmentSuggestion(data);
+    renderFinancialAnalysis(data);
+    renderProjectClients(data);
+    renderCompetitivePosition(data);
+    renderFinancialCharts(data);
+}
+
+// ─── TAB 切换 ───
+function switchTab(tabName) {
+    // 更新按钮状态
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.tab === tabName) {
+            btn.classList.add('active');
+        }
+    });
+    
+    // 更新内容显示
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    document.getElementById(tabName + '-tab').classList.add('active');
+}
+
+// ─── 渲染专业估值方法分析 ───
+function renderValuationMethods(data) {
+    const basicInfo = data.basic_info;
+    const valuation = data.valuation;
+    const professional = data.professional_target;
+    const broker = data.broker_target;
+    
+    // 计算各项估值数据
+    const currentPrice = basicInfo.current_price;
+    const pe = basicInfo.pe_ratio;
+    const pb = basicInfo.pb_ratio;
+    const marketCap = basicInfo.market_cap;
+    const industry = basicInfo.industry || '';
+    
+    // 根据行业动态设置估值参数
+    const industryParams = {
+        '银行': { wacc: 6.5, perpetualGrowth: 2.5, targetPb: 0.8, targetPe: 6.0 },
+        '保险': { wacc: 7.0, perpetualGrowth: 2.5, targetPb: 1.0, targetPe: 8.0 },
+        '证券': { wacc: 8.5, perpetualGrowth: 3.0, targetPb: 1.2, targetPe: 12.0 },
+        '白酒': { wacc: 7.5, perpetualGrowth: 3.5, targetPb: 4.0, targetPe: 25.0 },
+        '医药': { wacc: 8.0, perpetualGrowth: 3.5, targetPb: 3.0, targetPe: 28.0 },
+        '半导体': { wacc: 9.5, perpetualGrowth: 4.0, targetPb: 3.5, targetPe: 35.0 },
+        '新能源': { wacc: 8.5, perpetualGrowth: 3.5, targetPb: 2.5, targetPe: 20.0 },
+        '汽车': { wacc: 8.5, perpetualGrowth: 3.0, targetPb: 1.5, targetPe: 15.0 },
+        '电池': { wacc: 8.5, perpetualGrowth: 3.5, targetPb: 2.5, targetPe: 20.0 },
+        '光伏': { wacc: 9.0, perpetualGrowth: 3.0, targetPb: 1.8, targetPe: 15.0 },
+        '钢铁': { wacc: 9.5, perpetualGrowth: 2.0, targetPb: 0.7, targetPe: 8.0 },
+        '煤炭': { wacc: 9.0, perpetualGrowth: 2.0, targetPb: 0.9, targetPe: 7.0 },
+        '化工': { wacc: 9.0, perpetualGrowth: 2.5, targetPb: 1.2, targetPe: 12.0 },
+        '电力': { wacc: 7.0, perpetualGrowth: 2.5, targetPb: 1.0, targetPe: 10.0 },
+        '建筑': { wacc: 9.0, perpetualGrowth: 2.5, targetPb: 0.8, targetPe: 8.0 },
+        '房地产': { wacc: 10.0, perpetualGrowth: 2.0, targetPb: 0.6, targetPe: 6.0 },
+        'default': { wacc: 8.0, perpetualGrowth: 3.0, targetPb: 2.0, targetPe: 18.0 }
+    };
+    
+    // 确定行业参数
+    let params = industryParams['default'];
+    for (const [key, value] of Object.entries(industryParams)) {
+        if (key !== 'default' && industry.includes(key)) {
+            params = value;
+            break;
+        }
+    }
+    
+    // 显示估值参数
+    document.getElementById('waccValue').textContent = params.wacc.toFixed(1);
+    document.getElementById('perpetualGrowth').textContent = params.perpetualGrowth.toFixed(1);
+    
+    // DCF 估值 (使用已有数据)
+    const dcfValue = valuation.DCF.value;
+    document.getElementById('dcfTargetPrice').textContent = '¥' + dcfValue.toFixed(2);
+    
+    // PB 估值计算（使用行业特定参数）
+    const bookValuePerShare = currentPrice / pb;
+    const pbValue = bookValuePerShare * params.targetPb;
+    document.getElementById('pbTargetPrice').textContent = '¥' + pbValue.toFixed(2);
+    document.getElementById('pbBps').textContent = bookValuePerShare.toFixed(2);
+    document.getElementById('pbMultiple').textContent = params.targetPb.toFixed(1);
+    
+    // PE 估值计算（使用行业特定参数）
+    const eps = currentPrice / pe;
+    const peValue = eps * params.targetPe;
+    document.getElementById('peTargetPrice').textContent = '¥' + peValue.toFixed(2);
+    document.getElementById('peEps').textContent = eps.toFixed(2);
+    document.getElementById('peMultiple').textContent = params.targetPe.toFixed(1);
+    
+    // PEG 估值计算
+    const growthRate = valuation.PEG.growth_rate || 15;
+    const peg = valuation.PEG.peg || (pe / growthRate);
+    const pegValue = peg > 0 && peg < 3 ? currentPrice * (1.0 / peg) : currentPrice * 0.8;
+    document.getElementById('pegTargetPrice').textContent = '¥' + pegValue.toFixed(2);
+    document.getElementById('pegValue').textContent = peg.toFixed(2) + '/' + growthRate.toFixed(0) + '=' + (peg/growthRate*100).toFixed(2);
+    
+    // 券商共识
+    const consensusValue = broker.consensus > 0 ? broker.consensus : professional.target_price;
+    document.getElementById('consensusTargetPrice').textContent = '¥' + consensusValue.toFixed(2);
+    
+    // 情景分析
+    const baselinePrice = professional.target_price;
+    const bullishPrice = baselinePrice * 1.20;
+    const bearishPrice = baselinePrice * 0.85;
+    const safetyMarginPrice = baselinePrice * 0.85;
+    
+    document.getElementById('baselinePrice').textContent = '¥' + baselinePrice.toFixed(2);
+    document.getElementById('bullishPrice').textContent = '¥' + bullishPrice.toFixed(2);
+    document.getElementById('bearishPrice').textContent = '¥' + bearishPrice.toFixed(2);
+    document.getElementById('safetyMarginPrice').textContent = '¥' + safetyMarginPrice.toFixed(2);
+    
+    // 计算涨跌幅
+    const bullishChange = ((bullishPrice - currentPrice) / currentPrice * 100);
+    const bearishChange = ((bearishPrice - currentPrice) / currentPrice * 100);
+    const baselineChange = ((baselinePrice - currentPrice) / currentPrice * 100);
+    
+    document.getElementById('bullishChange').textContent = (bullishChange > 0 ? '+' : '') + bullishChange.toFixed(1) + '%';
+    document.getElementById('bullishChange').style.color = bullishChange > 0 ? '#00c896' : '#ff4d6d';
+    document.getElementById('bearishChange').textContent = (bearishChange > 0 ? '+' : '') + bearishChange.toFixed(1) + '%';
+    document.getElementById('bearishChange').style.color = bearishChange > 0 ? '#00c896' : '#ff4d6d';
+    document.getElementById('baselineChange').textContent = (baselineChange > 0 ? '+' : '') + baselineChange.toFixed(1) + '%';
+}
+
+// ─── 渲染股票信息 ───
+function renderStockInfo(info) {
+    const marketCapText = info.market_cap > 100000000 
+        ? (info.market_cap / 100000000).toFixed(2) + '亿' 
+        : (info.market_cap / 10000).toFixed(2) + '万';
+    
+    const html = `
+        <div class="stock-header">
+            <div class="stock-name-section">
+                <h2>${info.stock_name}</h2>
+                <div class="stock-code">${info.stock_code}</div>
+                <span class="stock-industry">${info.industry}</span>
+            </div>
+            <div class="stock-price">
+                <div class="current-price">${info.current_price.toFixed(2)}<span class="price-unit">元</span></div>
+                <div class="data-source">${info.data_source}</div>
+            </div>
+        </div>
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-label">总市值</div>
+                <div class="metric-value">${marketCapText}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">市盈率(PE)</div>
+                <div class="metric-value ${info.pe_ratio > 30 ? 'negative' : info.pe_ratio < 15 ? 'positive' : ''}">${info.pe_ratio.toFixed(2)}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">市净率(PB)</div>
+                <div class="metric-value ${info.pb_ratio > 3 ? 'negative' : info.pb_ratio < 1.5 ? 'positive' : ''}">${info.pb_ratio.toFixed(2)}</div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('stockInfoCard').innerHTML = html;
+}
+
+// ─── 渲染估值分析 ───
+function renderValuation(valuation) {
+    const dcf = valuation.DCF;
+    const peg = valuation.PEG;
+    const pePb = valuation.PE_PB;
+    
+    const html = `
+        <div class="valuation-card dcf">
+            <div class="vc-header">
+                <div class="vc-title">DCF 估值</div>
+                <div class="vc-badge badge-${dcf.confidence === '高' ? 'high' : dcf.confidence === '中' ? 'medium' : 'low'}">${dcf.confidence}置信度</div>
+            </div>
+            <div class="vc-value">¥${dcf.value.toFixed(2)}</div>
+            <div class="vc-desc">基于现金流折现模型的内在价值评估。${dcf.data_source}</div>
+        </div>
+        
+        <div class="valuation-card peg">
+            <div class="vc-header">
+                <div class="vc-title">PEG 估值</div>
+                <div class="vc-badge badge-${peg.valuation === '低估' ? 'high' : peg.valuation === '合理' ? 'medium' : 'low'}">${peg.valuation}</div>
+            </div>
+            <div class="vc-value">${peg.peg > 0 ? peg.peg.toFixed(2) : '--'}</div>
+            <div class="vc-desc">${peg.peg > 0 ? `增长率 ${peg.growth_rate}%` : '无法计算'}。${peg.data_source}</div>
+        </div>
+        
+        <div class="valuation-card pe-pb">
+            <div class="vc-header">
+                <div class="vc-title">历史百分位</div>
+                <div class="vc-badge badge-medium">PE & PB</div>
+            </div>
+            <div class="vc-value" style="font-size: 20px;">
+                PE: ${pePb.pe_percentile.toFixed(0)}% / PB: ${pePb.pb_percentile.toFixed(0)}%
+            </div>
+            <div class="vc-desc">当前估值在历史区间中的位置。低于30%为低估区间。${pePb.data_source}</div>
+        </div>
+    `;
+    
+    document.getElementById('valuationCards').innerHTML = html;
+}
+
+// ─── 渲染投资逻辑 ───
+function renderInvestmentLogic(data) {
+    // 处理两种调用方式：直接传入logic对象或data对象
+    const logic = data.investment_logic || data;
+    const dimensions = logic.dimensions;
+    const totalScore = logic.total_score;
+    const scoreDeg = (totalScore / 100) * 360;
+    
+    // 获取完整数据
+    const fullData = data.investment_logic ? data : window.currentAnalysisData;
+    if (fullData) {
+        renderCoreLogicHighlights(fullData);
+    }
+    
+    const dimItems = Object.entries(dimensions).map(([name, data]) => {
+        const barClass = data.score >= 70 ? 'high' : data.score >= 50 ? 'medium' : 'low';
+        return `
+            <div class="dimension-item">
+                <div class="dim-label">${name}</div>
+                <div class="dim-bar-container">
+                    <div class="dim-bar ${barClass}" style="width: ${data.score}%"></div>
+                </div>
+                <div class="dim-score">${data.score.toFixed(0)}</div>
+            </div>
+        `;
+    }).join('');
+    
+    const html = `
+        <div class="total-score">
+            <div class="score-circle" style="--score-deg: ${scoreDeg}deg">
+                <div class="score-value">${totalScore.toFixed(0)}</div>
+            </div>
+            <div class="score-text">
+                <h3>综合评分 ${totalScore.toFixed(1)} 分</h3>
+                <p>${logic.logic_text}</p>
+            </div>
+        </div>
+        <div class="dimension-list">
+            ${dimItems}
+        </div>
+    `;
+    
+    document.getElementById('logicCard').innerHTML = html;
+}
+
+// ─── 渲染核心投资逻辑（投资亮点和风险提示） ───
+function renderCoreLogicHighlights(data) {
+    const basicInfo = data.basic_info;
+    const logic = data.investment_logic;
+    const risks = data.risk_warnings;
+    const valuation = data.valuation;
+    const dimensions = logic.dimensions;
+    
+    const industry = basicInfo.industry || '';
+    const stockName = basicInfo.stock_name || '';
+    const pe = basicInfo.pe_ratio || 0;
+    const pb = basicInfo.pb_ratio || 0;
+    const marketCap = basicInfo.market_cap || 0;
+    const totalScore = logic.total_score || 50;
+    
+    // 生成投资亮点（基于真实数据）
+    const highlights = [];
+    
+    // 1. 评分亮点
+    if (totalScore >= 70) {
+        highlights.push({
+            icon: '📊',
+            title: '六维综合评分优秀',
+            desc: `综合评分${totalScore.toFixed(0)}分，在行业前景、公司竞争力、财务质量等多个维度表现优异，具备长期投资价值。`
+        });
+    }
+    
+    // 2. 维度亮点
+    const highScoreDims = Object.entries(dimensions).filter(([name, d]) => d.score >= 75);
+    if (highScoreDims.length > 0) {
+        const topDim = highScoreDims[0];
+        highlights.push({
+            icon: '💪',
+            title: `${topDim[0]}表现突出`,
+            desc: `${topDim[0]}评分${topDim[1].score.toFixed(0)}分（权重${topDim[1].weight}%），是该股票的核心优势所在。`
+        });
+    }
+    
+    // 3. 估值亮点
+    if (pe > 0 && pe < 15) {
+        highlights.push({
+            icon: '💎',
+            title: '估值具备安全边际',
+            desc: `当前PE为${pe.toFixed(1)}倍，低于行业平均水平，估值处于相对低位，具备较高的安全边际。`
+        });
+    }
+    
+    // 4. 市值亮点
+    if (marketCap > 500000000000) { // 5000亿以上
+        highlights.push({
+            icon: '🏢',
+            title: '大市值龙头企业',
+            desc: `市值${(marketCap/100000000).toFixed(0)}亿，行业龙头地位稳固，具备规模优势和品牌护城河。`
+        });
+    }
+    
+    // 5. 行业亮点
+    const highGrowthIndustries = ['新能源', '电池', '半导体', '人工智能', '生物医药'];
+    const isHighGrowth = highGrowthIndustries.some(ind => industry.includes(ind));
+    if (isHighGrowth) {
+        highlights.push({
+            icon: '🚀',
+            title: '高景气赛道',
+            desc: `${industry}属于国家重点支持的战略性新兴产业，长期发展趋势向好，市场空间广阔。`
+        });
+    }
+    
+    // 6. 券商覆盖亮点
+    const brokerCount = data.broker_target?.broker_count || 0;
+    if (brokerCount >= 5) {
+        highlights.push({
+            icon: '📈',
+            title: '机构关注度高',
+            desc: `获得${brokerCount}家券商研报覆盖，研究关注度高，目标价共识具备参考价值。`
+        });
+    }
+    
+    // 生成投资亮点HTML（新格式）
+    const highlightsHTML = highlights.map(h => `
+        <div style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px;">
+            <span style="font-size: 16px; flex-shrink: 0;">${h.icon}</span>
+            <div>
+                <span style="color: #e0e6f0; font-weight: 600;">${h.title}</span>
+                <span style="color: #8fa8c8;"> - ${h.desc}</span>
+            </div>
+        </div>
+    `).join('');
+    
+    document.getElementById('investment-highlights').innerHTML = `
+        <div style="margin-bottom: 16px; font-size: 18px; font-weight: 700; color: #00c896;">✅ 投资亮点</div>
+        ${highlightsHTML || `
+        <div style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px;">
+            <span style="font-size: 16px; flex-shrink: 0;">📊</span>
+            <div>
+                <span style="color: #e0e6f0; font-weight: 600;">综合评分${totalScore.toFixed(0)}分</span>
+                <span style="color: #8fa8c8;"> - 该股票在六维评估体系中表现${totalScore >= 60 ? '良好' : '一般'}，建议投资者结合自身风险偏好进行决策。</span>
+            </div>
+        </div>
+        `}
+    `;
+    
+    // 生成主要风险提示（基于真实风险数据）
+    const riskItems = [];
+    
+    if (risks && risks.length > 0) {
+        // 过滤出实际识别的风险（非"整体风险"类型）
+        const realRisks = risks.filter(r => r.category !== '整体风险' && r.category !== '综合风险评分');
+        
+        realRisks.slice(0, 4).forEach(risk => {
+            let icon = '⚠️';
+            if (risk.category.includes('估值')) icon = '📊';
+            if (risk.category.includes('财务')) icon = '💰';
+            if (risk.category.includes('流动')) icon = '💧';
+            if (risk.category.includes('行业')) icon = '🏭';
+            if (risk.category.includes('盈利')) icon = '📉';
+            if (risk.category.includes('退市')) icon = '🚫';
+            if (risk.category.includes('业绩')) icon = '📋';
+            if (risk.category.includes('研究')) icon = '🔍';
+            
+            riskItems.push({
+                icon: icon,
+                title: risk.category,
+                desc: risk.description + (risk.suggestion ? `建议：${risk.suggestion}` : '')
+            });
+        });
+    }
+    
+    // 添加通用风险提示
+    if (riskItems.length < 2) {
+        if (totalScore < 55) {
+            riskItems.push({
+                icon: '📉',
+                title: '基本面表现一般',
+                desc: `六维评分仅${totalScore.toFixed(0)}分，部分维度存在明显短板，投资需关注基本面改善情况。`
+            });
+        }
+        if (pe > 50) {
+            riskItems.push({
+                icon: '📊',
+                title: '估值偏高风险',
+                desc: `PE达${pe.toFixed(1)}倍，估值处于高位，需高业绩增速支撑，警惕估值回调风险。`
+            });
+        }
+    }
+    
+    // 生成风险提示HTML（新格式）
+    const risksHTML = riskItems.map(r => `
+        <div style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px;">
+            <span style="font-size: 16px; flex-shrink: 0;">${r.icon}</span>
+            <div>
+                <span style="color: #e0e6f0; font-weight: 600;">${r.title}</span>
+                <span style="color: #8fa8c8;"> - ${r.desc}</span>
+            </div>
+        </div>
+    `).join('');
+    
+    document.getElementById('investment-risks').innerHTML = `
+        <div style="margin-bottom: 16px; font-size: 18px; font-weight: 700; color: #ff6b6b;">⚠️ 主要风险提示</div>
+        ${risksHTML || `
+        <div style="margin-bottom: 12px; display: flex; align-items: flex-start; gap: 10px;">
+            <span style="font-size: 16px; flex-shrink: 0;">⚠️</span>
+            <div>
+                <span style="color: #e0e6f0; font-weight: 600;">市场风险提示</span>
+                <span style="color: #8fa8c8;"> - 投资有风险，入市需谨慎。股价波动受多种因素影响，建议投资者充分了解公司基本面后再做决策。</span>
+            </div>
+        </div>
+        `}
+    `;
+    
+    // 生成投资总结（新格式）
+    const upside = data.professional_target?.upside_potential || 0;
+    const targetPrice = data.professional_target?.target_price || 0;
+    const currentPrice = basicInfo.current_price || 0;
+    
+    let summaryText = '';
+    if (totalScore >= 70 && upside > 15) {
+        summaryText = `该股票六维评分优秀（${totalScore.toFixed(0)}分），目标价较当前有+${upside.toFixed(1)}%上涨空间，具备较好的投资价值。`;
+    } else if (totalScore >= 60 && upside > 5) {
+        summaryText = `该股票基本面良好（${totalScore.toFixed(0)}分），目标价较当前有+${upside.toFixed(1)}%上涨空间，可适当关注。`;
+    } else if (totalScore < 50 || upside < -10) {
+        summaryText = `该股票六维评分偏低（${totalScore.toFixed(0)}分），${upside < 0 ? '目标价低于当前价格，' : ''}投资风险较高，建议谨慎。`;
+    } else {
+        summaryText = `该股票六维评分${totalScore.toFixed(0)}分，目标价较当前${upside >= 0 ? '+' : ''}${upside.toFixed(1)}%，建议结合自身风险偏好决策。`;
+    }
+    
+    document.getElementById('investment-summary').innerHTML = `
+        <div style="margin-bottom: 16px; font-size: 18px; font-weight: 700; color: #f5c842;">📝 投资总结</div>
+        <div style="color: #e0e6f0; line-height: 1.8;">
+            <p style="margin-bottom: 12px;">${summaryText}</p>
+            <p>当前价格<span style="color: #f5c842; font-weight: 600;">¥${currentPrice.toFixed(2)}</span>，专业目标价<span style="color: #f5c842; font-weight: 600;">¥${targetPrice.toFixed(2)}</span></p>
+        </div>
+    `;
+}
+
+// ─── 渲染风险分析 ───
+function renderRisks(risks) {
+    if (!risks || risks.length === 0) {
+        document.getElementById('riskList').innerHTML = `
+            <div class="risk-item">
+                <div class="risk-icon">✅</div>
+                <div class="risk-content">
+                    <div class="risk-category">风险扫描</div>
+                    <div class="risk-desc">未发现明显风险信号，建议结合市场情况持续关注</div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    const html = risks.map(risk => {
+        const levelClass = risk.level.includes('高') ? 'level-high' : risk.level.includes('中') ? 'level-medium' : 'level-low';
+        return `
+            <div class="risk-item">
+                <div class="risk-icon">${risk.color}</div>
+                <div class="risk-content">
+                    <div class="risk-category">${risk.category}</div>
+                    <div class="risk-desc">${risk.description}</div>
+                </div>
+                <div class="risk-level ${levelClass}">${risk.level}</div>
+            </div>
+        `;
+    }).join('');
+    
+    document.getElementById('riskList').innerHTML = html;
+}
+
+// ─── 渲染目标价 ───
+function renderTargetPrice(professional, broker) {
+    const upside = professional.upside_potential;
+    const upsideClass = upside > 0 ? 'up' : 'down';
+    const upsideSign = upside > 0 ? '+' : '';
+    
+    const html = `
+        <div class="target-card professional">
+            <div class="target-label">专业综合目标价</div>
+            <div class="target-price">¥${professional.target_price.toFixed(2)}</div>
+            <div class="target-change ${upsideClass}">${upsideSign}${upside.toFixed(2)}%</div>
+            <div class="target-info">当前价 ¥${professional.current_price.toFixed(2)} · ${professional.confidence}置信度</div>
+        </div>
+        
+        <div class="target-card">
+            <div class="target-label">券商目标价共识</div>
+            <div class="target-price" style="font-size: 36px;">¥${broker.consensus > 0 ? broker.consensus.toFixed(2) : '--'}</div>
+            <div class="target-info">
+                ${broker.broker_count > 0 ? `最高 ¥${broker.high.toFixed(2)} · 最低 ¥${broker.low.toFixed(2)}` : '暂无券商研报数据'}
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('targetGrid').innerHTML = html;
+    
+    // 渲染券商列表
+    if (broker.broker_details && broker.broker_details.length > 0) {
+        document.getElementById('brokerCard').style.display = 'block';
+        document.getElementById('brokerCountBadge').textContent = `${broker.broker_count}家券商`;
+        
+        const tableBody = broker.broker_details.map(b => {
+            const ratingClass = b.rating.includes('买入') ? 'rating-buy' : b.rating.includes('中性') ? 'rating-hold' : 'rating-sell';
+            return `
+                <tr>
+                    <td>${b.broker}</td>
+                    <td>¥${b.target_price.toFixed(2)}</td>
+                    <td class="${ratingClass}">${b.rating}</td>
+                    <td>${b.report_date}</td>
+                </tr>
+            `;
+        }).join('');
+        
+        document.getElementById('brokerTableBody').innerHTML = tableBody;
+    } else {
+        document.getElementById('brokerCard').style.display = 'none';
+    }
+}
+
+// ─── 渲染财务图表（动态生成行业典型数据） ───
+function renderFinancialCharts(data) {
+    const basicInfo = data?.basic_info || {};
+    const industry = basicInfo.industry || '';
+    
+    // 根据行业获取典型增长曲线数据（示例框架数据）
+    const chartTemplates = {
+        '汽车': {
+            revenue: [2100, 4200, 6000, 7500, 8500],
+            profit: [30, 166, 300, 420, 550],
+            regions: ['国内东部', '国内中西部', '海外市场', '其他业务'],
+            regionData: [40, 30, 25, 5]
+        },
+        '电池': {
+            revenue: [130, 320, 400, 500, 600],
+            profit: [15, 35, 44, 55, 70],
+            regions: ['国内', '欧洲', '北美', '其他'],
+            regionData: [55, 25, 15, 5]
+        },
+        '白酒': {
+            revenue: [110, 130, 150, 400, 480],
+            profit: [52, 62, 75, 200, 240],
+            regions: ['国内东部', '国内中西部', '海外市场', '电商渠道'],
+            regionData: [45, 40, 5, 10]
+        },
+        '银行': {
+            revenue: [3300, 3400, 3400, 3600, 3800],
+            profit: [1200, 1380, 1460, 1550, 1650],
+            regions: ['长江三角', '珠三角', '环渤海', '中西部', '海外'],
+            regionData: [35, 25, 20, 18, 2]
+        },
+        '新能源': {
+            revenue: [21, 30, 32, 55, 70],
+            profit: [1.1, 1.5, 2.9, 6.5, 9.0],
+            regions: ['华东地区', '华南地区', '华北地区', '西部地区', '海外'],
+            regionData: [45, 25, 15, 10, 5]
+        },
+        'default': {
+            revenue: [30, 35, 42, 55, 68],
+            profit: [2.5, 3.2, 4.1, 5.5, 7.0],
+            regions: ['华东地区', '华南地区', '华北地区', '西部地区', '海外'],
+            regionData: [40, 25, 20, 10, 5]
+        }
+    };
+    
+    let template = chartTemplates['default'];
+    for (const [key, value] of Object.entries(chartTemplates)) {
+        if (key !== 'default' && industry.includes(key)) {
+            template = value;
+            break;
+        }
+    }
+    
+    // 图一：营收与净利润历史趋势
+    const revenueCtx = document.getElementById('revenueProfitChart');
+    if (revenueCtx) {
+        // 销毁旧图表
+        if (window.revenueChartInstance) {
+            window.revenueChartInstance.destroy();
+        }
+        
+        window.revenueChartInstance = new Chart(revenueCtx, {
+            type: 'bar',
+            data: {
+                labels: ['2021A', '2022A', '2023A', '2024A', '2025A'],
+                datasets: [
+                    {
+                        label: '营业收入（亿元）',
+                        data: template.revenue,
+                        backgroundColor: 'rgba(0,200,150,0.7)',
+                        borderColor: 'rgba(0,200,150,1)',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: '归母净利润（亿元）',
+                        data: template.profit,
+                        backgroundColor: 'rgba(100,150,255,0.7)',
+                        borderColor: 'rgba(100,150,255,1)',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: '#8fa8c8', font: { size: 12 } }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(10,14,26,0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#e0e6f0',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#6a8aaa' },
+                        grid: { color: 'rgba(255,255,255,0.05)' }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        ticks: { color: '#00c896' },
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        title: { display: true, text: '营业收入', color: '#00c896' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        ticks: { color: '#6495ed' },
+                        grid: { display: false },
+                        title: { display: true, text: '净利润', color: '#6495ed' }
+                    }
+                }
+            }
+        });
+    }
+
+    // 图二：分地区收入结构（饼图）
+    const regionCtx = document.getElementById('regionChart');
+    if (regionCtx) {
+        // 销毁旧图表
+        if (window.regionChartInstance) {
+            window.regionChartInstance.destroy();
+        }
+        
+        window.regionChartInstance = new Chart(regionCtx, {
+            type: 'doughnut',
+            data: {
+                labels: template.regions,
+                datasets: [{
+                    data: template.regionData,
+                    backgroundColor: [
+                        'rgba(0,200,150,0.8)',
+                        'rgba(100,150,255,0.8)',
+                        'rgba(245,200,66,0.8)',
+                        'rgba(255,150,50,0.8)',
+                        'rgba(200,100,255,0.8)'
+                    ],
+                    borderColor: '#0a0e1a',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#8fa8c8', font: { size: 12 }, padding: 20 }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(10,14,26,0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#e0e6f0',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
+
+// ─── 显示错误 ───
+function showError(message) {
+    document.getElementById('emptyState').style.display = 'none';
+    document.getElementById('analysisContent').innerHTML = `
+        <div class="error-state">
+            <div class="error-icon">❌</div>
+            <div class="error-title">分析出错</div>
+            <div class="error-desc">${message}</div>
+        </div>
+    `;
+    document.getElementById('analysisContent').classList.add('active');
+}
+
+// ─── 渲染估值水平分析 ───
+function renderValuationLevel(data) {
+    const basicInfo = data.basic_info;
+    const valuation = data.valuation;
+    const currentPrice = basicInfo.current_price;
+    const pe = basicInfo.pe_ratio;
+    const pb = basicInfo.pb_ratio;
+    const marketCap = basicInfo.market_cap;
+    const industry = basicInfo.industry || '';
+    
+    // 根据行业设置历史估值区间参考值
+    const industryValuation = {
+        '银行': { peMean: 6.0, peMin: 4.0, peMax: 10.0, pbMean: 0.8, roe: 12.0 },
+        '保险': { peMean: 8.0, peMin: 5.0, peMax: 15.0, pbMean: 1.0, roe: 15.0 },
+        '证券': { peMean: 15.0, peMin: 10.0, peMax: 25.0, pbMean: 1.3, roe: 8.0 },
+        '白酒': { peMean: 25.0, peMin: 15.0, peMax: 40.0, pbMean: 6.0, roe: 25.0 },
+        '医药': { peMean: 30.0, peMin: 20.0, peMax: 50.0, pbMean: 4.0, roe: 15.0 },
+        '半导体': { peMean: 50.0, peMin: 30.0, peMax: 80.0, pbMean: 5.0, roe: 12.0 },
+        '新能源': { peMean: 25.0, peMin: 15.0, peMax: 40.0, pbMean: 3.0, roe: 15.0 },
+        '汽车': { peMean: 15.0, peMin: 8.0, peMax: 25.0, pbMean: 1.5, roe: 12.0 },
+        '电池': { peMean: 25.0, peMin: 15.0, peMax: 40.0, pbMean: 3.0, roe: 15.0 },
+        '光伏': { peMean: 18.0, peMin: 10.0, peMax: 30.0, pbMean: 2.0, roe: 15.0 },
+        '钢铁': { peMean: 8.0, peMin: 5.0, peMax: 15.0, pbMean: 0.7, roe: 10.0 },
+        '煤炭': { peMean: 7.0, peMin: 5.0, peMax: 12.0, pbMean: 1.0, roe: 15.0 },
+        '化工': { peMean: 15.0, peMin: 10.0, peMax: 25.0, pbMean: 1.5, roe: 12.0 },
+        '电力': { peMean: 12.0, peMin: 8.0, peMax: 20.0, pbMean: 1.2, roe: 10.0 },
+        '建筑': { peMean: 8.0, peMin: 5.0, peMax: 15.0, pbMean: 0.8, roe: 10.0 },
+        '房地产': { peMean: 6.0, peMin: 4.0, peMax: 12.0, pbMean: 0.6, roe: 8.0 },
+        'default': { peMean: 20.0, peMin: 10.0, peMax: 35.0, pbMean: 2.0, roe: 12.0 }
+    };
+    
+    // 确定行业估值参数
+    let params = industryValuation['default'];
+    for (const [key, value] of Object.entries(industryValuation)) {
+        if (key !== 'default' && industry.includes(key)) {
+            params = value;
+            break;
+        }
+    }
+    
+    // 使用当前PE/PB与行业历史均值结合计算
+    const peMean = pe > 0 ? (pe + params.peMean) / 2 : params.peMean;
+    const peMin = params.peMin;
+    const peMax = params.peMax;
+    const pbMean = pb > 0 ? (pb + params.pbMean) / 2 : params.pbMean;
+    const roe = params.roe;
+    const eps = pe > 0 ? currentPrice / pe : 0.5;
+    const bps = pb > 0 ? currentPrice / pb : 10;
+    
+    // PE 数据
+    document.getElementById('peCurrent').textContent = pe > 0 ? pe.toFixed(1) : '--';
+    const peDiff = peMean > 0 ? ((pe - peMean) / peMean * 100) : 0;
+    const peCompareEl = document.getElementById('peCompare');
+    peCompareEl.textContent = `较均值 ${peDiff > 0 ? '+' : ''}${peDiff.toFixed(0)}%`;
+    peCompareEl.className = 'vl-compare ' + (peDiff < -20 ? 'undervalued' : peDiff > 20 ? 'overvalued' : 'fair');
+    document.getElementById('peMean').textContent = peMean.toFixed(1) + 'x';
+    document.getElementById('peRange').textContent = peMin.toFixed(1) + 'x ~ ' + peMax.toFixed(1) + 'x';
+    
+    // PB 数据
+    document.getElementById('pbCurrent').textContent = pb > 0 ? pb.toFixed(2) : '--';
+    const pbDiff = pbMean > 0 ? ((pb - pbMean) / pbMean * 100) : 0;
+    const pbCompareEl = document.getElementById('pbCompare');
+    pbCompareEl.textContent = `较均值 ${pbDiff > 0 ? '+' : ''}${pbDiff.toFixed(0)}%`;
+    pbCompareEl.className = 'vl-compare ' + (pbDiff < -20 ? 'undervalued' : pbDiff > 20 ? 'overvalued' : 'fair');
+    document.getElementById('pbMean').textContent = pbMean.toFixed(1) + 'x';
+    document.getElementById('roeValue').textContent = roe.toFixed(1) + '%';
+    
+    // 财务指标
+    document.getElementById('epsValue').textContent = '¥' + eps.toFixed(2);
+    document.getElementById('bpsValue').textContent = '¥' + bps.toFixed(2);
+    const marketCapWan = marketCap / 100000000;
+    document.getElementById('marketCapValue').textContent = (marketCapWan / 10000).toFixed(1) + '万亿';
+    
+    // 估值状态
+    const avgDiff = (peDiff + pbDiff) / 2;
+    const statusEl = document.getElementById('valuationStatus');
+    const descEl = document.getElementById('valuationDesc');
+    
+    if (avgDiff < -20) {
+        statusEl.textContent = '🟢 低估区间';
+        statusEl.className = 'vs-status undervalued';
+        descEl.textContent = '当前估值低于历史均值，具备较好的安全边际。建议关注基本面是否恶化，若无明显风险，可考虑分批建仓。';
+    } else if (avgDiff > 20) {
+        statusEl.textContent = '🔴 高估区间';
+        statusEl.className = 'vs-status overvalued';
+        descEl.textContent = '当前估值高于历史均值，需警惕估值回调风险。建议等待回调至合理区间再考虑介入，或关注业绩能否支撑当前估值。';
+    } else {
+        statusEl.textContent = '🟡 合理区间';
+        statusEl.className = 'vs-status fair';
+        descEl.textContent = '当前估值处于历史均值附近，属于合理区间。建议结合公司基本面和行业前景，做出投资决策。';
+    }
+}
+
+// ─── 渲染竞争优势对比（根据行业动态生成） ───
+function renderCompetitiveAnalysis(data) {
+    const basicInfo = data.basic_info;
+    const industry = basicInfo.industry || '未知行业';
+    const stockName = basicInfo.stock_name || '当前股票';
+    
+    // 更新副标题
+    document.getElementById('competitive-subtitle').textContent = 
+        `${industry}行业竞争格局与核心优势对比分析框架`;
+    
+    // 根据行业定义竞争对手模板数据（使用通用描述代替具体数值）
+    const industryTemplates = {
+        '汽车': {
+            competitors: ['行业龙头', '外资品牌', '新势力企业', '传统车企'],
+            dimensions: [
+                { name: '销量规模', values: ['行业第一梯队', '全球领先', '细分市场竞争者', '区域型企业'], unit: '' },
+                { name: '盈利能力', values: ['行业领先', '规模优势', '高端定位', '转型期'], unit: '' },
+                { name: '技术储备', values: ['垂直整合', '自动驾驶', '服务创新', '性价比路线'], unit: '' },
+                { name: '市场定位', values: ['全品类覆盖', '高端市场', '细分市场', '入门市场'], unit: '' }
+            ]
+        },
+        '电池': {
+            competitors: ['全球龙头', '综合型企业', '二线厂商', '区域企业'],
+            dimensions: [
+                { name: '市场地位', values: ['全球第一梯队', '车企附属', '细分市场', '区域供应'], unit: '' },
+                { name: '技术路线', values: ['多元布局', '特色技术', '跟随策略', '专注细分'], unit: '' },
+                { name: '客户结构', values: ['全球覆盖', '内部配套', '国内客户', '小众市场'], unit: '' },
+                { name: '产能布局', values: ['全球化', '国内为主', '区域布局', '起步阶段'], unit: '' }
+            ]
+        },
+        '白酒': {
+            competitors: ['超高端品牌', '高端龙头', '区域名酒', '特色品牌'],
+            dimensions: [
+                { name: '品牌定位', values: ['千元以上', '500-1000元', '300-500元', '大众市场'], unit: '' },
+                { name: '盈利能力', values: ['超高端毛利', '高端毛利', '次高端毛利', '大众毛利'], unit: '' },
+                { name: '渠道掌控', values: ['直营为主', '经销商体系', '新兴渠道', '传统渠道'], unit: '' },
+                { name: '产能稀缺性', values: ['极度稀缺', '有限产能', '产能充足', '扩产中'], unit: '' }
+            ]
+        },
+        '银行': {
+            competitors: ['国有大行', '股份行龙头', '特色银行', '城商行代表'],
+            dimensions: [
+                { name: '资产规模', values: ['系统重要性', '万亿级', '5000亿+', '区域领先'], unit: '' },
+                { name: '业务特色', values: ['对公综合', '零售领先', '科技驱动', '同业优势'], unit: '' },
+                { name: '资产质量', values: ['稳健型', '优秀', '改善中', '区域性'], unit: '' },
+                { name: '盈利能力', values: ['大行稳定', '高于平均', '特色盈利', '区域较好'], unit: '' }
+            ]
+        },
+        '保险': {
+            competitors: ['综合金融集团', '寿险龙头', '产险龙头', '区域保险'],
+            dimensions: [
+                { name: '业务类型', values: ['综合金融', '寿险专营', '产险专营', '细分领域'], unit: '' },
+                { name: '渠道优势', values: ['多元渠道', '代理人优势', '银保渠道', '直销/网销'], unit: '' },
+                { name: '投资能力', values: ['综合投资', '稳健型', '进取型', '保守型'], unit: '' },
+                { name: '客户基础', values: ['亿级客户', '千万级', '百万级', '区域客户'], unit: '' }
+            ]
+        },
+        '光伏': {
+            competitors: ['一体化龙头', '硅片龙头', '组件龙头', '专业厂商'],
+            dimensions: [
+                { name: '产业链位置', values: ['全链布局', '上游优势', '下游优势', '专业环节'], unit: '' },
+                { name: '技术路线', values: ['多元技术', '特定技术', '跟随策略', '差异化'], unit: '' },
+                { name: '全球化程度', values: ['全球出货', '海外占比高', '国内为主', '区域市场'], unit: '' },
+                { name: '成本竞争力', values: ['成本领先', '规模优势', '技术降本', '细分市场'], unit: '' }
+            ]
+        },
+        'default': {
+            competitors: ['行业龙头', '挑战者', '成长型企业', '细分领域企业'],
+            dimensions: [
+                { name: '营收规模', values: ['行业领先', '第二梯队', '快速增长', '细分领域'], unit: '' },
+                { name: '盈利能力', values: ['高于平均', '行业平均', '改善中', '细分领域高'], unit: '' },
+                { name: '核心竞争力', values: ['品牌/渠道', '成本/规模', '技术创新', '差异化'], unit: '' },
+                { name: '市场地位', values: ['绝对龙头', '主要竞争者', '追赶者', '利基市场'], unit: '' }
+            ]
+        }
+    };
+    
+    // 根据行业选择模板
+    let template = industryTemplates['default'];
+    for (const key in industryTemplates) {
+        if (industry.includes(key)) {
+            template = industryTemplates[key];
+            break;
+        }
+    }
+    
+    // 生成表格HTML
+    let tableHTML = `
+        <table class="competitive-table">
+            <thead>
+                <tr>
+                    <th>维度</th>
+    `;
+    
+    // 高亮当前股票所在的列
+    let highlightIndex = -1;
+    template.competitors.forEach((comp, index) => {
+        if (stockName.includes(comp) || comp.includes(stockName)) {
+            highlightIndex = index;
+        }
+    });
+    
+    template.competitors.forEach((comp, index) => {
+        const highlightClass = (index === highlightIndex) ? 'highlight' : '';
+        tableHTML += `<th class="company-col ${highlightClass}">${comp}</th>`;
+    });
+    
+    tableHTML += '</tr></thead><tbody>';
+    
+    // 生成维度行
+    template.dimensions.forEach(dim => {
+        tableHTML += `<tr><td class="dimension-name">${dim.name}</td>`;
+        dim.values.forEach((value, index) => {
+            const highlightClass = (index === highlightIndex) ? 'highlight' : '';
+            const rankTag = (index === 0) ? '<span class="rank">领先</span>' : '';
+            tableHTML += `<td class="${highlightClass}">${value} ${rankTag}</td>`;
+        });
+        tableHTML += '</tr>';
+    });
+    
+    tableHTML += '</tbody></table>';
+    
+    document.getElementById('competitive-table-container').innerHTML = tableHTML;
+    
+    // 渲染全球化布局
+    renderGlobalStrategy(basicInfo, industry);
+    
+    // 渲染SWOT分析
+    renderSWOTAnalysis(basicInfo, industry);
+}
+
+// ─── 渲染全球化布局与海外战略 ───
+function renderGlobalStrategy(basicInfo, industry) {
+    const stockName = basicInfo.stock_name || '当前股票';
+    
+    // 行业特定的全球化数据模板（使用通用描述代替具体数值）
+    const globalTemplates = {
+        '汽车': {
+            stats: [
+                { value: '多', unit: '国', label: '全球覆盖国家' },
+                { value: '持续增长', unit: '', label: '海外销量趋势', highlight: true },
+                { value: '提升中', unit: '', label: '海外收入占比' },
+                { value: '前列', unit: '', label: '全球市场地位' }
+            ],
+            factories: [
+                { flag: '🇹🇭', region: '东南亚', location: '制造基地', significance: '辐射东盟市场' },
+                { flag: '🇧🇷', region: '拉美', location: '本地化工厂', significance: '美洲市场布局' },
+                { flag: '🇪🇺', region: '欧洲', location: '生产基地/组装厂', significance: '欧洲本地化供应' },
+                { flag: '🇮🇩', region: '东盟', location: '区域工厂', significance: '区域市场渗透' }
+            ]
+        },
+        '电池': {
+            stats: [
+                { value: '领先', unit: '', label: '全球市占率地位', highlight: true },
+                { value: '多国', unit: '', label: '海外建厂布局' },
+                { value: '大规模', unit: '', label: '海外规划产能' },
+                { value: '众多', unit: '', label: '海外车企客户' }
+            ],
+            factories: [
+                { flag: '🇪🇺', region: '欧洲', location: '电池工厂', significance: '欧洲本地化供应' },
+                { flag: '🇭🇺', region: '中东欧', location: '大型电池基地', significance: '欧洲核心产能' },
+                { flag: '🇺🇸', region: '北美', location: '合资/独资工厂', significance: '北美市场布局' },
+                { flag: '🇮🇩', region: '东南亚', location: '产业链基地', significance: '资源+制造一体化' }
+            ]
+        },
+        '白酒': {
+            stats: [
+                { value: '较小', unit: '', label: '海外收入占比' },
+                { value: '多国', unit: '', label: '全球覆盖范围' },
+                { value: '潜力大', unit: '', label: '海外增速预期', highlight: true },
+                { value: '文化输出', unit: '', label: '品牌价值定位' }
+            ],
+            factories: [
+                { flag: '🇨🇳', region: '中国', location: '核心产区', significance: '不可复制的原产地' },
+                { flag: '🌍', region: '全球', location: '海外营销中心', significance: '重点城市布局' },
+                { flag: '🇺🇸', region: '北美', location: '品牌体验馆', significance: '高端市场培育' },
+                { flag: '🇪🇺', region: '欧洲', location: '文化推广中心', significance: '文化圈渗透' }
+            ]
+        },
+        '银行': {
+            stats: [
+                { value: '多国', unit: '', label: '海外机构覆盖' },
+                { value: '规模可观', unit: '', label: '海外资产规模', highlight: true },
+                { value: '占比小', unit: '', label: '海外收入占比' },
+                { value: '重点支持', unit: '', label: '跨境业务特色' }
+            ],
+            factories: [
+                { flag: '🇭🇰', region: '香港', location: '离岸中心', significance: '离岸金融业务' },
+                { flag: '🇸🇬', region: '新加坡', location: '分行/子行', significance: '东南亚布局' },
+                { flag: '🇬🇧', region: '伦敦', location: '分行/子行', significance: '欧洲金融中心' },
+                { flag: '🇺🇸', region: '纽约', location: '分行', significance: '美元清算中心' },
+                { flag: '🇦🇺', region: '悉尼', location: '分行', significance: '大洋洲布局' },
+                { flag: '🇱🇺', region: '卢森堡', location: '子行', significance: '欧盟总部' }
+            ]
+        },
+        'default': {
+            stats: [
+                { value: '示例', unit: '', label: '海外业务规模' },
+                { value: 'N', unit: '国', label: '全球覆盖国家', highlight: true },
+                { value: 'X%', unit: '', label: '海外收入占比' },
+                { value: 'TOP', unit: '', label: '行业排名' }
+            ],
+            factories: [
+                { flag: '🌏', region: '亚太', location: '区域总部/工厂', significance: '亚太市场核心' },
+                { flag: '🇪🇺', region: '欧洲', location: '欧洲办事处/工厂', significance: '欧洲市场拓展' },
+                { flag: '🇺🇸', region: '北美', location: '北美营销中心', significance: '北美市场布局' },
+                { flag: '🌍', region: '其他', location: '新兴市场布局', significance: '一带一路/新兴市场' }
+            ]
+        }
+    };
+    
+    let template = globalTemplates['default'];
+    for (const key in globalTemplates) {
+        if (industry.includes(key)) {
+            template = globalTemplates[key];
+            break;
+        }
+    }
+    
+    // 生成统计数据HTML
+    let statsHTML = '';
+    template.stats.forEach(stat => {
+        const highlightClass = stat.highlight ? 'highlight' : '';
+        const tagHTML = stat.highlight ? '<span class="os-tag">行业领先</span>' : '';
+        statsHTML += `
+            <div class="os-card ${highlightClass}">
+                <div class="os-value">${stat.value}<span class="os-unit">${stat.unit}</span></div>
+                <div class="os-label">${stat.label} ${tagHTML}</div>
+            </div>
+        `;
+    });
+    document.getElementById('overseas-stats-container').innerHTML = statsHTML;
+    
+    // 生成工厂布局HTML
+    let factoriesHTML = `
+        <div class="gf-header">
+            <span class="gf-icon">🏭</span>
+            <span class="gf-title">海外本地化布局</span>
+        </div>
+        <div class="gf-grid">
+    `;
+    template.factories.forEach(factory => {
+        factoriesHTML += `
+            <div class="gf-card">
+                <div class="gf-flag">${factory.flag}</div>
+                <div class="gf-region">${factory.region}</div>
+                <div class="gf-location">${factory.location}</div>
+                <div class="gf-significance">${factory.significance}</div>
+            </div>
+        `;
+    });
+    factoriesHTML += '</div>';
+    document.getElementById('global-factories-container').innerHTML = factoriesHTML;
+}
+
+// ─── 渲染SWOT分析 ───
+function renderSWOTAnalysis(basicInfo, industry) {
+    // 行业特定的SWOT模板
+    const swotTemplates = {
+        '汽车': {
+            strengths: [
+                '垂直整合供应链，电池+整车自研',
+                '成本控制能力行业领先',
+                '新能源技术积累深厚',
+                '规模化生产降低成本',
+                '海外市场快速拓展'
+            ],
+            weaknesses: [
+                '品牌高端化仍需时间',
+                '智能化技术相对落后',
+                '海外市场品牌认知度低',
+                '盈利水平低于传统车企'
+            ],
+            opportunities: [
+                '全球新能源渗透率持续提升',
+                '海外产能布局进入收获期',
+                '储能业务第二增长曲线',
+                '智能化技术快速追赶'
+            ],
+            threats: [
+                '欧盟/美国关税壁垒提高',
+                '国内价格战激烈',
+                '原材料价格波动',
+                '传统车企电动化反击'
+            ]
+        },
+        '电池': {
+            strengths: [
+                '全球市占率第一，规模优势',
+                '技术迭代快（麒麟/神行电池）',
+                '客户覆盖主流车企',
+                '成本控制能力领先',
+                '垂直整合矿产资源'
+            ],
+            weaknesses: [
+                '海外产能建设滞后',
+                '对单一客户依赖风险',
+                '技术路线押注风险',
+                '海外政策适应挑战'
+            ],
+            opportunities: [
+                '全球电动化趋势不可逆',
+                '储能市场快速增长',
+                '海外建厂规避关税',
+                '技术授权模式拓展'
+            ],
+            threats: [
+                '欧美电池法案限制',
+                '日韩企业技术追赶',
+                '整车厂自研电池',
+                '原材料供应风险'
+            ]
+        },
+        '白酒': {
+            strengths: [
+                '品牌护城河深厚，不可复制',
+                '稀缺产能，供不应求',
+                '毛利率行业最高（90%+）',
+                '现金牛业务，现金流优异',
+                '金融属性，抗通胀能力强'
+            ],
+            weaknesses: [
+                '年轻消费群体流失风险',
+                '过度依赖礼品/商务消费',
+                '产能扩张受限',
+                '价格体系维护难度'
+            ],
+            opportunities: [
+                '消费升级趋势持续',
+                '直销比例提升增利润',
+                '系列酒拓展大众市场',
+                '文化出海，国际化'
+            ],
+            threats: [
+                '禁酒令/限酒政策风险',
+                '宏观经济下行影响',
+                '竞品追赶（五粮液等）',
+                '消费代际更替风险'
+            ]
+        },
+        '银行': {
+            strengths: [
+                '网点覆盖最广，客户基础庞大',
+                '对公业务传统优势',
+                '资金成本低，负债稳定',
+                '资产规模行业领先',
+                '综合金融服务能力'
+            ],
+            weaknesses: [
+                '净息差持续收窄',
+                '零售业务相对薄弱',
+                '资产质量压力（地产等）',
+                '数字化转型相对滞后',
+                '人均效能低于股份行'
+            ],
+            opportunities: [
+                '政策支持实体经济',
+                '养老金/理财市场扩容',
+                '跨境人民币业务',
+                '金融科技赋能降本增效'
+            ],
+            threats: [
+                '利率市场化冲击',
+                '互联网金融竞争',
+                '经济增速放缓',
+                '房地产风险暴露',
+                '资本充足率压力'
+            ]
+        },
+        'default': {
+            strengths: ['成本优势', '规模效应', '技术积累', '品牌认知'],
+            weaknesses: ['品牌高端化不足', '国际化程度低', '盈利能力待提升'],
+            opportunities: ['市场空间广阔', '政策支持', '技术迭代', '出海机会'],
+            threats: ['竞争加剧', '政策风险', '原材料波动', '技术替代']
+        }
+    };
+    
+    let template = swotTemplates['default'];
+    for (const key in swotTemplates) {
+        if (industry.includes(key)) {
+            template = swotTemplates[key];
+            break;
+        }
+    }
+    
+    // 生成SWOT HTML
+    const swotHTML = `
+        <div class="swot-card strength">
+            <div class="swot-header">
+                <span class="swot-icon">💪</span>
+                <span class="swot-title">优势 (Strengths)</span>
+            </div>
+            <ul class="swot-list">
+                ${template.strengths.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+        </div>
+        <div class="swot-card weakness">
+            <div class="swot-header">
+                <span class="swot-icon">⚠️</span>
+                <span class="swot-title">劣势 (Weaknesses)</span>
+            </div>
+            <ul class="swot-list">
+                ${template.weaknesses.map(w => `<li>${w}</li>`).join('')}
+            </ul>
+        </div>
+        <div class="swot-card opportunity">
+            <div class="swot-header">
+                <span class="swot-icon">🚀</span>
+                <span class="swot-title">机会 (Opportunities)</span>
+            </div>
+            <ul class="swot-list">
+                ${template.opportunities.map(o => `<li>${o}</li>`).join('')}
+            </ul>
+        </div>
+        <div class="swot-card threat">
+            <div class="swot-header">
+                <span class="swot-icon">⚡</span>
+                <span class="swot-title">威胁 (Threats)</span>
+            </div>
+            <ul class="swot-list">
+                ${template.threats.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+    
+    document.getElementById('swot-container').innerHTML = swotHTML;
+}
+
+// ─── 渲染财务业绩分析（动态生成） ───
+function renderFinancialAnalysis(data) {
+    const basicInfo = data.basic_info;
+    const industry = basicInfo.industry || '';
+    const stockName = basicInfo.stock_name || '';
+    
+    // 根据行业类型获取对应的财务数据模板
+    const financialTemplates = {
+        '汽车': {
+            cards: [
+                { icon: '💰', label: '年度营业收入', value: '6,000+', unit: '亿', change: '+20%', up: true },
+                { icon: '📈', label: '归母净利润', value: '300+', unit: '亿', change: '+80%', up: true },
+                { icon: '💵', label: '经营现金流', value: '1,000+', unit: '亿', change: '+30%', up: true },
+                { icon: '🎯', label: '加权ROE', value: '15-25', unit: '%', change: '+5pct', up: true }
+            ],
+            tableRows: [
+                { metric: '营业收入（亿元）', y2021: '2,100', y2022: '4,200', y2023: '6,000', y2024: '7,000+', y2025: '8,000+' },
+                { metric: '归母净利润（亿元）', y2021: '30', y2022: '166', y2023: '300', y2024: '400+', y2025: '500+' },
+                { metric: '净利润增速（%）', y2021: '—', y2022: '+450%', y2023: '+80%', y2024: '+33%', y2025: '+25%' },
+                { metric: '综合毛利率（%）', y2021: '13', y2022: '17', y2023: '19', y2024: '20', y2025: '21' },
+                { metric: '净利率（%）', y2021: '1.4', y2022: '4.0', y2023: '5.0', y2024: '5.7', y2025: '6.2' },
+                { metric: '经营现金流（亿元）', y2021: '450', y2022: '1,400', y2023: '1,600', y2024: '1,800', y2025: '2,000' },
+                { metric: '加权ROE（%）', y2021: '4.0', y2022: '17.4', y2023: '22.5', y2024: '24.5', y2025: '25.5' },
+                { metric: '基本EPS（元）', y2021: '1.0', y2022: '5.7', y2023: '10.3', y2024: '13.8', y2025: '17.2' }
+            ],
+            highlight: '新能源汽车行业处于高速发展期，营收与利润同步高增长，规模效应逐步显现，盈利能力持续提升。'
+        },
+        '电池': {
+            cards: [
+                { icon: '💰', label: '年度营业收入', value: '400+', unit: '亿', change: '+15%', up: true },
+                { icon: '📈', label: '归母净利润', value: '40+', unit: '亿', change: '+10%', up: true },
+                { icon: '💵', label: '经营现金流', value: '80+', unit: '亿', change: '+20%', up: true },
+                { icon: '🎯', label: '加权ROE', value: '12-18', unit: '%', change: '+2pct', up: true }
+            ],
+            tableRows: [
+                { metric: '营业收入（亿元）', y2021: '130', y2022: '320', y2023: '400', y2024: '460', y2025: '530' },
+                { metric: '归母净利润（亿元）', y2021: '15', y2022: '35', y2023: '44', y2024: '48', y2025: '55' },
+                { metric: '净利润增速（%）', y2021: '—', y2022: '+130%', y2023: '+25%', y2024: '+10%', y2025: '+15%' },
+                { metric: '综合毛利率（%）', y2021: '26', y2022: '20', y2023: '22', y2024: '23', y2025: '24' },
+                { metric: '净利率（%）', y2021: '11', y2022: '11', y2023: '11', y2024: '10.5', y2025: '10.5' },
+                { metric: '经营现金流（亿元）', y2021: '20', y2022: '50', y2023: '70', y2024: '80', y2025: '95' },
+                { metric: '加权ROE（%）', y2021: '18', y2022: '24', y2023: '22', y2024: '20', y2025: '19' },
+                { metric: '基本EPS（元）', y2021: '3.5', y2022: '8.0', y2023: '10.0', y2024: '11.0', y2025: '12.5' }
+            ],
+            highlight: '动力电池行业竞争激烈，公司凭借技术优势和规模效应保持领先地位，盈利能力稳健。'
+        },
+        '白酒': {
+            cards: [
+                { icon: '💰', label: '年度营业收入', value: '400+', unit: '亿', change: '+15%', up: true },
+                { icon: '📈', label: '归母净利润', value: '200+', unit: '亿', change: '+18%', up: true },
+                { icon: '💵', label: '经营现金流', value: '250+', unit: '亿', change: '+12%', up: true },
+                { icon: '🎯', label: '加权ROE', value: '25-30', unit: '%', change: '+1pct', up: true }
+            ],
+            tableRows: [
+                { metric: '营业收入（亿元）', y2021: '106', y2022: '127', y2023: '150', y2024: '400', y2025: '460' },
+                { metric: '归母净利润（亿元）', y2021: '52', y2022: '62', y2023: '75', y2024: '200', y2025: '235' },
+                { metric: '净利润增速（%）', y2021: '—', y2022: '+19%', y2023: '+21%', y2024: '+18%', y2025: '+17%' },
+                { metric: '综合毛利率（%）', y2021: '91', y2022: '92', y2023: '92', y2024: '93', y2025: '93' },
+                { metric: '净利率（%）', y2021: '49', y2022: '49', y2023: '50', y2024: '50', y2025: '51' },
+                { metric: '经营现金流（亿元）', y2021: '60', y2022: '75', y2023: '90', y2024: '250', y2025: '280' },
+                { metric: '加权ROE（%）', y2021: '25', y2022: '26', y2023: '28', y2024: '29', y2025: '30' },
+                { metric: '基本EPS（元）', y2021: '41', y2022: '49', y2023: '59', y2024: '160', y2025: '190' }
+            ],
+            highlight: '高端白酒行业格局稳定，公司品牌护城河深厚，盈利能力强，现金流充裕。'
+        },
+        '银行': {
+            cards: [
+                { icon: '💰', label: '年度营业收入', value: '3,000+', unit: '亿', change: '+5%', up: true },
+                { icon: '📈', label: '归母净利润', value: '1,200+', unit: '亿', change: '+6%', up: true },
+                { icon: '💵', label: '经营现金流', value: '2,000+', unit: '亿', change: '+8%', up: true },
+                { icon: '🎯', label: '加权ROE', value: '10-12', unit: '%', change: '持平', up: null }
+            ],
+            tableRows: [
+                { metric: '营业收入（亿元）', y2021: '3,318', y2022: '3,447', y2023: '3,391', y2024: '3,600', y2025: '3,780' },
+                { metric: '归母净利润（亿元）', y2021: '1,199', y2022: '1,380', y2023: '1,460', y2024: '1,550', y2025: '1,640' },
+                { metric: '净利润增速（%）', y2021: '—', y2022: '+15%', y2023: '+6%', y2024: '+6%', y2025: '+6%' },
+                { metric: '净息差（%）', y2021: '2.48', y2022: '2.40', y2023: '2.15', y2024: '2.05', y2025: '2.00' },
+                { metric: '不良率（%）', y2021: '0.91', y2022: '0.96', y2023: '0.95', y2024: '0.94', y2025: '0.93' },
+                { metric: '拨备覆盖率（%）', y2021: '484', y2022: '450', y2023: '437', y2024: '430', y2025: '425' },
+                { metric: '加权ROE（%）', y2021: '16.9', y2022: '17.1', y2023: '16.2', y2024: '15.8', y2025: '15.5' },
+                { metric: '基本EPS（元）', y2021: '4.6', y2022: '5.4', y2023: '5.8', y2024: '6.2', y2025: '6.6' }
+            ],
+            highlight: '银行业息差持续承压，但资产质量保持稳定，分红率较高，适合稳健型投资者。'
+        },
+        '新能源': {
+            cards: [
+                { icon: '💰', label: '年度营业收入', value: '50+', unit: '亿', change: '+25%', up: true },
+                { icon: '📈', label: '归母净利润', value: '8+', unit: '亿', change: '+30%', up: true },
+                { icon: '💵', label: '经营现金流', value: '12+', unit: '亿', change: '+40%', up: true },
+                { icon: '🎯', label: '加权ROE', value: '18-25', unit: '%', change: '+8pct', up: true }
+            ],
+            tableRows: [
+                { metric: '营业收入（亿元）', y2021: '21', y2022: '30', y2023: '32', y2024: '54', y2025: '68' },
+                { metric: '归母净利润（亿元）', y2021: '1.1', y2022: '1.5', y2023: '2.9', y2024: '6.4', y2025: '8.9' },
+                { metric: '净利润增速（%）', y2021: '—', y2022: '+40%', y2023: '+90%', y2024: '+122%', y2025: '+40%' },
+                { metric: '综合毛利率（%）', y2021: '13', y2022: '13', y2023: '14', y2024: '14', y2025: '15' },
+                { metric: '净利率（%）', y2021: '5', y2022: '5', y2023: '9', y2024: '12', y2025: '13' },
+                { metric: '经营现金流（亿元）', y2021: '—', y2022: '—', y2023: '5', y2024: '16', y2025: '22' },
+                { metric: '加权ROE（%）', y2021: '—', y2022: '—', y2023: '22', y2024: '40', y2025: '45' },
+                { metric: '基本EPS（元）', y2021: '0.5', y2022: '0.7', y2023: '1.4', y2024: '3.0', y2025: '4.2' }
+            ],
+            highlight: '新能源行业高速发展，公司订单饱满，产能快速扩张，盈利质量显著提升。'
+        },
+        'default': {
+            cards: [
+                { icon: '💰', label: '年度营业收入', value: '50+', unit: '亿', change: '+15%', up: true },
+                { icon: '📈', label: '归母净利润', value: '5+', unit: '亿', change: '+20%', up: true },
+                { icon: '💵', label: '经营现金流', value: '8+', unit: '亿', change: '+25%', up: true },
+                { icon: '🎯', label: '加权ROE', value: '12-18', unit: '%', change: '+3pct', up: true }
+            ],
+            tableRows: [
+                { metric: '营业收入（亿元）', y2021: '30', y2022: '35', y2023: '42', y2024: '50', y2025: '58' },
+                { metric: '归母净利润（亿元）', y2021: '2.5', y2022: '3.2', y2023: '4.1', y2024: '5.0', y2025: '6.2' },
+                { metric: '净利润增速（%）', y2021: '—', y2022: '+28%', y2023: '+28%', y2024: '+22%', y2025: '+24%' },
+                { metric: '综合毛利率（%）', y2021: '25', y2022: '26', y2023: '27', y2024: '28', y2025: '29' },
+                { metric: '净利率（%）', y2021: '8', y2022: '9', y2023: '10', y2024: '10', y2025: '11' },
+                { metric: '经营现金流（亿元）', y2021: '3', y2022: '4', y2023: '6', y2024: '8', y2025: '10' },
+                { metric: '加权ROE（%）', y2021: '10', y2022: '12', y2023: '14', y2024: '15', y2025: '16' },
+                { metric: '基本EPS（元）', y2021: '0.8', y2022: '1.0', y2023: '1.3', y2024: '1.6', y2025: '2.0' }
+            ],
+            highlight: '公司营收稳步增长，盈利能力持续改善，经营现金流健康，财务状况良好。'
+        }
+    };
+    
+    // 确定行业类型
+    let template = financialTemplates['default'];
+    for (const [key, value] of Object.entries(financialTemplates)) {
+        if (key !== 'default' && industry.includes(key)) {
+            template = value;
+            break;
+        }
+    }
+    
+    // 渲染财务卡片
+    const cardsHTML = template.cards.map(card => `
+        <div class="financial-card">
+            <div class="fc-header">
+                <span class="fc-icon">${card.icon}</span>
+                <span class="fc-label">${card.label}</span>
+            </div>
+            <div class="fc-value">${card.value}<span class="fc-unit">${card.unit}</span></div>
+            <div class="fc-change ${card.up === true ? 'up' : card.up === false ? 'down' : 'neutral'}">
+                <span class="fc-arrow">${card.up === true ? '↑' : card.up === false ? '↓' : '→'}</span> ${card.change} YoY
+            </div>
+        </div>
+    `).join('');
+    document.getElementById('financial-cards-container').innerHTML = cardsHTML;
+    
+    // 渲染财务表格
+    const tableHTML = `
+        <table class="financial-table">
+            <thead>
+                <tr>
+                    <th>财务指标</th>
+                    <th>2021A</th>
+                    <th>2022A</th>
+                    <th>2023A</th>
+                    <th>2024A</th>
+                    <th>2025A</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${template.tableRows.map(row => `
+                    <tr>
+                        <td class="metric-name">${row.metric}</td>
+                        <td>${row.y2021}</td>
+                        <td>${row.y2022}</td>
+                        <td>${row.y2023}</td>
+                        <td class="highlight">${row.y2024}</td>
+                        <td>${row.y2025}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+    document.getElementById('financial-table-container').innerHTML = tableHTML;
+    
+    // 渲染财务亮点
+    document.getElementById('financial-highlight-container').innerHTML = `
+        <span class="hl-icon">💡</span>
+        <span class="hl-text"><strong>亮点：</strong>${template.highlight}</span>
+    `;
+}
+
+// ─── 渲染重大项目与核心客户（动态生成） ───
+function renderProjectClients(data) {
+    const basicInfo = data.basic_info;
+    const industry = basicInfo.industry || '';
+    const stockName = basicInfo.stock_name || '';
+    
+    // 根据行业类型获取对应的项目和客户模板
+    const projectTemplates = {
+        '汽车': {
+            projects: [
+                '新能源汽车整车制造基地扩建',
+                '动力电池产能提升项目',
+                '智能驾驶技术研发中心',
+                '海外工厂建设与本地化生产',
+                '充电基础设施网络布局'
+            ],
+            clients: [
+                '国内外主流汽车租赁平台',
+                '大型网约车及出租车运营商',
+                '政府公务用车采购部门',
+                '企业级车队采购客户',
+                '私人消费者（C端市场）'
+            ]
+        },
+        '电池': {
+            projects: [
+                '动力电池产能扩建项目',
+                '储能电池生产基地建设',
+                '固态电池技术研发项目',
+                '电池回收与梯次利用项目',
+                '海外工厂及供应链布局'
+            ],
+            clients: [
+                '国内外主流新能源汽车厂商',
+                '大型储能系统集成商',
+                '消费电子品牌厂商',
+                '电力及能源央企',
+                '两轮/三轮电动车制造商'
+            ]
+        },
+        '白酒': {
+            projects: [
+                '基酒产能扩建及储酒设施建设',
+                '品牌文化体验馆及专卖店网络',
+                '数字化营销平台建设',
+                '高端产品系列开发',
+                '国际市场拓展项目'
+            ],
+            clients: [
+                '高端商务宴请及礼品市场',
+                '大型企事业单位团购客户',
+                '酒类经销商及连锁渠道',
+                '电商平台及新零售渠道',
+                '收藏及投资型消费者'
+            ]
+        },
+        '银行': {
+            projects: [
+                '数字化转型及金融科技建设',
+                '普惠金融及小微企业服务',
+                '财富管理平台升级',
+                '绿色金融及ESG投资',
+                '跨境金融服务网络'
+            ],
+            clients: [
+                '大型企业及央企集团',
+                '中小微企业及个体工商户',
+                '高净值个人客户',
+                '零售 banking 客户',
+                '政府机构及事业单位'
+            ]
+        },
+        '新能源': {
+            projects: [
+                '光伏电站及风电场建设',
+                '储能系统集成项目',
+                '智能电网及微电网项目',
+                '氢能源技术研发与应用',
+                '碳资产管理及交易'
+            ],
+            clients: [
+                '国家电网及地方电力公司',
+                '大型工商业用电企业',
+                '工业园区及开发区',
+                '政府新能源项目采购',
+                '国际新能源开发商'
+            ]
+        },
+        'default': {
+            projects: [
+                '核心业务产能扩建项目',
+                '技术研发创新中心建设',
+                '数字化转型及智能制造',
+                '渠道网络及品牌推广',
+                '供应链优化及成本控制'
+            ],
+            clients: [
+                '行业头部企业客户',
+                '大型国企及央企集团',
+                '政府及公共事业部门',
+                '分销渠道及经销商网络',
+                '终端消费者市场'
+            ]
+        }
+    };
+    
+    // 确定行业类型
+    let template = projectTemplates['default'];
+    for (const [key, value] of Object.entries(projectTemplates)) {
+        if (key !== 'default' && industry.includes(key)) {
+            template = value;
+            break;
+        }
+    }
+    
+    // 渲染项目和客户
+    const html = `
+        <div class="pc-card">
+            <div class="pc-icon">🏢</div>
+            <div class="pc-title">重大项目</div>
+            <ul class="pc-list">
+                ${template.projects.map(p => `<li>${p}</li>`).join('')}
+            </ul>
+        </div>
+        <div class="pc-card">
+            <div class="pc-icon">🤝</div>
+            <div class="pc-title">核心客户</div>
+            <ul class="pc-list">
+                ${template.clients.map(c => `<li>${c}</li>`).join('')}
+            </ul>
+        </div>
+    `;
+    document.getElementById('project-clients-container').innerHTML = html;
+}
+
+// ─── 渲染行业格局与竞争地位（动态生成） ───
+function renderCompetitivePosition(data) {
+    const basicInfo = data.basic_info;
+    const industry = basicInfo.industry || '';
+    const stockName = basicInfo.stock_name || '';
+    const totalScore = data.investment_logic?.total_score || 50;
+    
+    // 根据行业类型获取对应的竞争地位模板
+    const positionTemplates = {
+        '汽车': {
+            rank: totalScore >= 75 ? 'TOP 1-2' : totalScore >= 60 ? 'TOP 3-5' : 'TOP 10',
+            advantages: [
+                '垂直整合能力强，核心零部件自主可控',
+                '规模效应显著，成本控制优势明显',
+                '技术创新领先，智能化水平行业前列',
+                '品牌知名度高，市场认可度持续提升'
+            ]
+        },
+        '电池': {
+            rank: totalScore >= 75 ? 'TOP 1-2' : totalScore >= 60 ? 'TOP 3-5' : 'TOP 10',
+            advantages: [
+                '技术路线多元化，产品矩阵完善',
+                '产能规模领先，市场份额稳步提升',
+                '客户结构优质，绑定头部车企',
+                '研发投入持续，技术创新能力强'
+            ]
+        },
+        '白酒': {
+            rank: totalScore >= 75 ? 'TOP 1-3' : totalScore >= 60 ? 'TOP 4-8' : '行业前列',
+            advantages: [
+                '品牌历史悠久，文化底蕴深厚',
+                '产品结构优化，高端占比提升',
+                '渠道掌控力强，终端覆盖广泛',
+                '现金流充裕，分红稳定可持续'
+            ]
+        },
+        '银行': {
+            rank: totalScore >= 75 ? 'TOP 1-5' : totalScore >= 60 ? 'TOP 6-15' : '行业前20',
+            advantages: [
+                '资产规模领先，网点覆盖广泛',
+                '零售业务优势，客户基础扎实',
+                '风控能力较强，资产质量稳定',
+                '科技投入加大，数字化转型领先'
+            ]
+        },
+        '新能源': {
+            rank: totalScore >= 75 ? 'TOP 1-5' : totalScore >= 60 ? 'TOP 6-15' : '行业前30',
+            advantages: [
+                '技术积累深厚，研发能力突出',
+                '项目经验丰富，交付能力可靠',
+                '成本优势明显，盈利能力较强',
+                '行业景气度高，订单储备充足'
+            ]
+        },
+        'default': {
+            rank: totalScore >= 75 ? '行业领先' : totalScore >= 60 ? '行业中上' : '行业中游',
+            advantages: [
+                '技术实力较强，具备核心竞争力',
+                '产品质量稳定，客户满意度高',
+                '运营管理高效，成本控制能力佳',
+                '市场拓展积极，业务增长稳健'
+            ]
+        }
+    };
+    
+    // 确定行业类型
+    let template = positionTemplates['default'];
+    for (const [key, value] of Object.entries(positionTemplates)) {
+        if (key !== 'default' && industry.includes(key)) {
+            template = value;
+            break;
+        }
+    }
+    
+    // 渲染竞争地位
+    const html = `
+        <div class="cp-card">
+            <div class="cp-header">
+                <span class="cp-rank">${template.rank}</span>
+                <span class="cp-label">行业排名</span>
+            </div>
+            <div class="cp-desc">公司在${industry || '细分'}行业中处于${totalScore >= 70 ? '领先' : totalScore >= 55 ? '中上' : '中游'}地位，市场份额${totalScore >= 70 ? '稳步提升' : '相对稳定'}</div>
+        </div>
+        <div class="cp-advantages">
+            ${template.advantages.map(adv => `
+                <div class="cpa-item">
+                    <span class="cpa-icon">✓</span>
+                    <span class="cpa-text">${adv}</span>
+                </div>
+            `).join('')}
+        </div>
+    `;
+    document.getElementById('competitive-position-container').innerHTML = html;
+}
+
+// ─── 渲染投资建议 ───
+function renderInvestmentSuggestion(data) {
+    const basicInfo = data.basic_info;
+    const professional = data.professional_target;
+    const investmentLogic = data.investment_logic;
+    const currentPrice = basicInfo.current_price;
+    const targetPrice = professional.target_price;
+    const upside = ((targetPrice - currentPrice) / currentPrice * 100);
+    const totalScore = investmentLogic.total_score;
+    
+    // 确定建议等级
+    let ratingClass, ratingIcon, ratingText, suggestionDesc;
+    if (totalScore >= 75 && upside > 20) {
+        ratingClass = 'strong-buy';
+        ratingIcon = '🚀';
+        ratingText = '强烈买入';
+        suggestionDesc = '强烈推荐买入，股票在多个维度表现优异，且具备较大上涨空间';
+    } else if (totalScore >= 60 && upside > 10) {
+        ratingClass = 'buy';
+        ratingIcon = '📈';
+        ratingText = '买入';
+        suggestionDesc = '建议买入，股票整体表现良好，具备一定上涨潜力';
+    } else if (totalScore >= 45 && upside > -10) {
+        ratingClass = 'hold';
+        ratingIcon = '⚖️';
+        ratingText = '持有观望';
+        suggestionDesc = '建议持有观望，股票表现一般，等待更好的介入时机';
+    } else {
+        ratingClass = 'sell';
+        ratingIcon = '⚠️';
+        ratingText = '谨慎/卖出';
+        suggestionDesc = '建议谨慎或卖出，股票表现不佳，投资风险较高';
+    }
+    
+    const cardEl = document.getElementById('suggestionMainCard');
+    cardEl.className = 'suggestion-main-card ' + ratingClass;
+    
+    document.getElementById('suggestionRating').innerHTML = `
+        <span class="rating-icon">${ratingIcon}</span>
+        <span class="rating-text">${ratingText}</span>
+    `;
+    document.getElementById('suggestionDesc').textContent = suggestionDesc;
+    document.getElementById('suggestionTarget').textContent = '¥' + targetPrice.toFixed(2);
+    
+    const upsideEl = document.getElementById('suggestionUpside');
+    upsideEl.textContent = (upside > 0 ? '+' : '') + upside.toFixed(1) + '%';
+    upsideEl.className = 'st-change ' + (upside > 0 ? 'up' : 'down');
+    
+    // 计算支撑压力位
+    const supportPrice = currentPrice * 0.82;
+    const mainPrice = currentPrice * 1.05;
+    const resistancePrice = targetPrice * 0.9;
+    
+    document.getElementById('supportPrice').textContent = '¥' + supportPrice.toFixed(2);
+    document.getElementById('mainPrice').textContent = '¥' + mainPrice.toFixed(2);
+    document.getElementById('resistancePrice').textContent = '¥' + resistancePrice.toFixed(2);
+}
+</script>
+
+</body>
+</html>

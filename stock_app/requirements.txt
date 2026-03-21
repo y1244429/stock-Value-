@@ -1,0 +1,7 @@
+# 股票分析系统依赖
+flask==3.0.0
+pandas==2.1.0
+numpy==1.24.3
+akshare==1.12.0
+requests==2.31.0
+python-dateutil==2.8.2
